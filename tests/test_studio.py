@@ -99,7 +99,12 @@ def test_text_ki_animiert_video(monkeypatch):
                 'x.fillRect(0,0,1280,720);x.fillStyle="orange";x.beginPath();x.arc(200+t/5%900,360,80,0,7);x.fill();requestAnimationFrame(f)}'
                 'requestAnimationFrame(f)</script>\n```')
     monkeypatch.setattr(studio, "_ask", ask)
-    f = run(studio.anim_video("Ball rollt", 3, music=False))
+    try:
+        f = run(studio.anim_video("Ball rollt", 3, music=False))
+    except Exception as e:  # Video-Aufnahme braucht das ffmpeg von Playwright (playwright install chromium)
+        if "ms-playwright" in str(e) and "ffmpeg" in str(e):
+            pytest.skip("Playwright-ffmpeg nicht installiert")
+        raise
     assert f.exists() and 2 <= run(video_info(str(f))).get("seconds", 0) <= 4.5
     assert run(studio._has_video(f))  # wirklich Bild drin, nicht nur Ton
     png = f.with_suffix(".png")
