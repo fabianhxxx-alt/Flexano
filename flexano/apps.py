@@ -1,5 +1,6 @@
 """Mit jedem installierten Programm arbeiten: Programme finden, Dateien damit öffnen, Programme starten."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import configparser
@@ -77,7 +78,7 @@ def mime_of(path: str) -> str:
         try:
             return subprocess.run(["xdg-mime", "query", "filetype", path], capture_output=True, text=True, timeout=5).stdout.strip()
         except Exception:
-            pass
+            swallowed()
     return mimetypes.guess_type(path)[0] or "application/octet-stream"
 
 

@@ -1,5 +1,6 @@
 """Zusatzfunktionen: Budget-Wächter, Wissensbasis, Rückgängig, Aufgabenliste, eigene Werkzeuge, Bilder verstehen."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -14,7 +15,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-from .config import DATA, ROOT, settings
+from .config import DATA, settings
 from . import store
 
 # ================================================================== Budget-Wächter
@@ -27,7 +28,7 @@ def is_free_model(ref: str) -> bool:
         if is_local_ref(ref):
             return True
     except Exception:
-        pass
+        swallowed()
     if prov == "openrouter":
         return ref.endswith(":free")
     return bool(p.get("free"))
@@ -169,7 +170,7 @@ def checkpoints_list(limit: int = 100) -> list[dict]:
             m = json.loads((d / "meta.json").read_text())
             out.append({"id": d.name, **m})
         except Exception:
-            pass
+            swallowed()
     return out
 
 
@@ -206,7 +207,7 @@ def _todos_changed():
         if push.BROADCAST:
             asyncio.get_running_loop().create_task(push.BROADCAST({"type": "todos_changed"}))
     except Exception:
-        pass
+        swallowed()
 
 
 def todo_add(text: str, due: str = "", note: str = "") -> int:
@@ -505,7 +506,7 @@ async def prepare_attachments(files: list[dict], question: str, emit=None) -> tu
                         notes.append("Musik-Infos: " + ", ".join(f"{k}={v}" for k, v in ai.items()) +
                                      " (bearbeiten: media_edit – kürzen, Tempo, Tonhöhe, unter ein Video legen, mischen …)")
                     except Exception:
-                        pass
+                        swallowed()
                 except Exception as e:
                     notes.append(f"[Audio angehängt: {name} ({p}) – Spracherkennung ging nicht: {str(e)[:120]}]")
             elif ext in (".glb", ".gltf", ".obj", ".stl", ".ply", ".fbx", ".3mf", ".dae"):
@@ -545,7 +546,7 @@ async def prepare_attachments(files: list[dict], question: str, emit=None) -> tu
                             if text.strip():
                                 notes.append(f"Gesprochenes im Video:\n{text[:6000]}")
                         except Exception:
-                            pass
+                            swallowed()
                     notes.append(f"(Es folgen {n} Standbilder aus dem Video, gleichmäßig verteilt.)")
             else:
                 hint = ""
@@ -556,7 +557,7 @@ async def prepare_attachments(files: list[dict], question: str, emit=None) -> tu
                         from pypdf import PdfReader
                         hint = "\nText (Anfang):\n" + "\n".join((pg.extract_text() or "") for pg in PdfReader(str(p)).pages[:8])[:8000]
                     except Exception:
-                        pass
+                        swallowed()
                 notes.append(f"[Datei angehängt: {name} – liegt unter {p}]{hint}")
         except Exception as e:
             notes.append(f"[Anhang {name} konnte nicht gelesen werden: {str(e)[:120]}]")

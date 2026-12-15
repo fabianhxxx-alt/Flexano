@@ -5,6 +5,7 @@ das Flexano für die Browser-Steuerung schon mitbringt). Eigenes Profil → eige
 getrennt vom normalen Browser. Keine Zusatzpakete.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import json
 import os
@@ -77,7 +78,7 @@ def _allow_microphone(url: str):
         pref.parent.mkdir(parents=True, exist_ok=True)
         pref.write_text(json.dumps(data), encoding="utf-8")
     except Exception:
-        pass
+        swallowed()
 
 
 def command(url: str, exe: str) -> list[str]:

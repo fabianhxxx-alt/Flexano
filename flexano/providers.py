@@ -5,6 +5,7 @@ model_ref hat die Form "anbieter:modellname", z. B. "nvidia:nvidia/llama-3.3-nem
 Nachrichten sind intern im OpenAI-Format; für Claude wird umgewandelt.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -386,7 +387,7 @@ def _record(ref, tin, tout, secs, key_no, ok, err):
         if ok:
             _usage_cb(ref, tin, tout, secs)
     except Exception:
-        pass
+        swallowed()
 
 
 _BILL: dict = {}
@@ -478,7 +479,7 @@ def repair_json(s: str):
         try:
             return json.loads(candidate)
         except Exception:
-            pass
+            swallowed()
     # erstes {...} herausschneiden
     obj = extract_json_objects(s)
     return obj[0] if obj else None
@@ -520,5 +521,5 @@ def extract_json_objects(text: str) -> list:
                         out.append(json.loads(c))
                         break
                     except Exception:
-                        pass
+                        swallowed()
     return out

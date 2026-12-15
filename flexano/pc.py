@@ -1,6 +1,7 @@
 """Der komplette PC: Geräte, Ton, Helligkeit, WLAN, Bluetooth, Fenster, Programme, Maus & Tastatur, Bildschirm ansehen,
 Kamera, Mikrofon, Drucker, Energie, Systemeinstellungen, Software installieren, Admin-Befehle (sudo über den Tresor)."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -346,7 +347,7 @@ async def act(a: dict, ctx=None) -> str:
                 from . import viewer
                 await viewer.show({"path": str(f), "title": "Bildschirm"}, ctx)
             except Exception:
-                pass
+                swallowed()
             return f"Bildschirmfoto: {f} ({w}x{h})"
         from .features import describe_images
         q = (a.get("text") or "") + (f"\nDer Bildschirm ist {w}x{h} Pixel groß. Nenne für die wichtigen Fenster, Knöpfe und Felder ungefähre "
@@ -365,7 +366,7 @@ async def act(a: dict, ctx=None) -> str:
             from . import viewer
             await viewer.show({"path": str(f), "title": "Kamera-Foto"}, ctx)
         except Exception:
-            pass
+            swallowed()
         return f"Foto gespeichert und gezeigt: {f}"
     if act_ == "record":
         secs = max(1, min(120, int(v or 5)))

@@ -5,7 +5,6 @@ Start:  python -m pytest tests -q   (ohne Internet)
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import os
 import sys

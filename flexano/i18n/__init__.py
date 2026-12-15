@@ -4,6 +4,7 @@ Der deutsche Text ist selbst der Schlüssel: t("Gespeichert") sucht in <sprache>
 Fehlt eine Übersetzung, kommt Englisch, sonst der deutsche Text. Platzhalter: t("Hallo {name}", name="Ada").
 """
 from __future__ import annotations
+from ..fehler import swallowed
 
 import contextvars
 import json
@@ -65,7 +66,7 @@ def system_lang() -> str:
             if n:
                 return n
         except Exception:
-            pass
+            swallowed()
     if sys.platform == "win32":
         try:
             import ctypes
@@ -73,13 +74,13 @@ def system_lang() -> str:
             if n:
                 return n
         except Exception:
-            pass
+            swallowed()
     try:
         n = norm(locale.getlocale()[0])
         if n:
             return n
     except Exception:
-        pass
+        swallowed()
     return "de"
 
 
@@ -133,7 +134,7 @@ def t(text: str, lang: str | None = None, **kw) -> str:
             try:
                 s = text.format(**kw)
             except Exception:
-                pass
+                swallowed()
     return s
 
 

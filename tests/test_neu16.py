@@ -82,7 +82,7 @@ def test_recherche_ist_als_werkzeug_da():
 @pytest.fixture
 def netz(monkeypatch):
     import httpx
-    from flexano import providers, tools as tl
+    from flexano import providers
     seen = []
 
     def handler(req: httpx.Request):

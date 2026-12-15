@@ -4,6 +4,7 @@ Flexano kennt die nächsten Termine (stehen in seiner Anweisung), erinnert recht
 und geplante Automatik-Aufgaben pausieren während Einträgen mit „Automatik pausieren“ (z. B. Urlaub).
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import time
 import uuid
@@ -26,7 +27,7 @@ def _ts(v) -> float:
         try:
             return datetime.strptime(v[:19] if "%S" in fmt else v[:16] if "%M" in fmt else v[:10], fmt).timestamp()
         except Exception:
-            pass
+            swallowed()
     raise ValueError(f"Datum nicht verstanden: {v} (Format: 2026-11-05 14:30)")
 
 

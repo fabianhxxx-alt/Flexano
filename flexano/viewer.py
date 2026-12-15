@@ -1,5 +1,6 @@
 """Anzeige: Flexano zeigt Dateien, Webseiten, HTML und 3D-Modelle im Dashboard."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import hashlib
@@ -43,7 +44,7 @@ def kind_of(path: str) -> str:
             head.decode("utf-8")
             return "text"
     except Exception:
-        pass
+        swallowed()
     return "other"
 
 
@@ -142,18 +143,18 @@ async def show(a: dict, ctx=None) -> str:
         from .server import broadcast
         await broadcast({"type": "show", "item": pub})
     except Exception:
-        pass
+        swallowed()
     if ctx is not None:
         try:
             await ctx.emit({"type": "show", "item": pub, "depth": getattr(ctx, "depth", 0)})
         except Exception:
-            pass
+            swallowed()
         if getattr(ctx, "source", "") == "telegram" and settings.get("show.to_telegram", True) and item.get("path") and item["kind"] != "folder":
             try:
                 from . import telegram
                 await telegram.send_file(item["path"], item.get("title", ""))
             except Exception:
-                pass
+                swallowed()
     what = {"model3d": "3D-Modell (drehbar)", "image": "Bild", "video": "Video", "audio": "Audio", "pdf": "PDF", "office": "Office-Dokument",
             "table": "Tabelle", "markdown": "Dokument", "text": "Text/Code", "html": "HTML-Seite", "url": "Webseite", "folder": "Ordner"}.get(item["kind"], "Datei")
     return f"Wird jetzt im Dashboard unter „🖼️ Anzeige“ gezeigt: {what} – {item.get('title')}"

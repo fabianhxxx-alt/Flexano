@@ -38,7 +38,7 @@ def py_keys() -> set[str]:
             print(f"Syntaxfehler in {f}: {e}")
             continue
         for n in ast.walk(tree):
-            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("t", "_t") and n.args:
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("t", "_t", "_tr") and n.args:
                 a = n.args[0]
                 if isinstance(a, ast.Constant) and isinstance(a.value, str):
                     out.add(a.value)

@@ -6,6 +6,7 @@
   drehen, zuschneiden, GIF, Standbild, Collage … (alles mit ffmpeg, das bei Flexano dabei ist) + KI-Bildbearbeitung.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -72,6 +73,26 @@ async def _ask(system: str, user: str) -> str:
 
 
 # ================================================================== Unsichtbarer Browser (Bilder zeichnen, Animationen filmen)
+def _needs_pw_ffmpeg(e: Exception) -> bool:
+    s = str(e)
+    return "ms-playwright" in s and "ffmpeg" in s
+
+
+async def _install_pw_ffmpeg() -> None:
+    """Lädt das kleine ffmpeg von Playwright nach (nötig für Bildschirm-Aufnahmen). Kostenlos, ca. 1–2 MB."""
+    import sys
+    from .i18n import t as _tr
+    p = await asyncio.create_subprocess_exec(sys.executable, "-m", "playwright", "install", "ffmpeg",
+                                             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    try:
+        out, _ = await asyncio.wait_for(p.communicate(), timeout=300)
+    except asyncio.TimeoutError:
+        p.kill()
+        raise RuntimeError(_tr("Das Video-Werkzeug ließ sich nicht laden (Zeitüberschreitung). Bitte später nochmal versuchen."))
+    if p.returncode != 0:
+        raise RuntimeError(_tr("Das Video-Werkzeug ließ sich nicht laden: {why}", why=(out or b"").decode("utf-8", "replace")[-300:]))
+
+
 async def _browser(fn):
     from playwright.async_api import async_playwright
     from .browser import find_browser
@@ -189,7 +210,6 @@ async def anim_video(prompt: str, seconds: int = 8, out: Path | None = None, mus
             await _offline(page, base)
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)))
-            t0 = time.time()
             await page.goto(base + "a.html", wait_until="load")
             await page.wait_for_timeout(int(seconds * 1000) + 400)
             empty = await page.evaluate("""() => { const c = document.querySelector('canvas'); if (!c) return document.body.innerText.trim().length === 0 && document.body.querySelectorAll('*').length < 3;
@@ -210,7 +230,15 @@ async def anim_video(prompt: str, seconds: int = 8, out: Path | None = None, mus
                 raise ValueError("Die Aufnahme enthält kein Bild – bitte die Animation einfacher machen.")
             return dst.read_bytes()
         try:
-            data = await _browser(film)
+            try:
+                data = await _browser(film)
+            except ValueError:
+                raise
+            except Exception as e:
+                if not _needs_pw_ffmpeg(e):
+                    raise
+                await _install_pw_ffmpeg()  # Video-Aufnahme braucht Playwrights eigenes ffmpeg – einmalig nachladen
+                data = await _browser(film)
         except ValueError as e:
             err = str(e)
             continue
@@ -224,7 +252,7 @@ async def anim_video(prompt: str, seconds: int = 8, out: Path | None = None, mus
                 mus = await media.music(f"Hintergrundmusik passend zu: {prompt}", seconds, "lokal")
                 await _run(exe, "-y", "-loglevel", "error", "-i", str(tmp), "-i", mus["path"], "-c:v", "copy", "-c:a", "aac", "-shortest", str(out), timeout=300)
             except Exception:
-                pass
+                swallowed()
         if out.exists():
             tmp.unlink(missing_ok=True)
         else:
@@ -600,7 +628,8 @@ async def edit(path: Path, ops: list, name: str = "") -> Path:
         kind = _kind(cur) or "video"
         d = media.media_dir({"image": "image", "audio": "music", "video": "video"}.get(kind, "video")).parent / "bearbeitet"
         d.mkdir(parents=True, exist_ok=True)
-        out = d / f"{time.strftime('%Y%m%d-%H%M%S')}_{re.sub(r'[^\w-]+', '-', name or path.stem)[:40]}{cur.suffix}"
+        slug = re.sub(r"[^\w-]+", "-", name or path.stem)[:40]
+        out = d / f"{time.strftime('%Y%m%d-%H%M%S')}_{slug}{cur.suffix}"
         shutil.copy2(cur, out)
         store.log(f"Medien bearbeitet: {path.name} → {out.name} ({', '.join(str(o.get('op')) for o in ops[:8])})")
         return out
@@ -644,7 +673,7 @@ async def t_media_edit(a, ctx):
         from . import viewer
         await viewer.show({"path": str(out), "title": "Bearbeitet: " + src.name}, ctx)
     except Exception:
-        pass
+        swallowed()
     info = ""
     if _kind(out) in ("audio", "video"):
         from .features import video_info

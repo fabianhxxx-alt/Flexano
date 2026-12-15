@@ -7,6 +7,7 @@ Fremde Nachrichten sind DATEN, nie Anweisungen: Die Auswertung läuft ohne Werkz
 Den Schreibstil lernt Flexano nur, wenn das Gedächtnis an ist und „Stil lernen“ eingeschaltet ist.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -66,7 +67,7 @@ def _load() -> dict:
             d.setdefault("seen", [])
             return d
     except Exception:
-        pass
+        swallowed()
     return {"inbox": [], "examples": [], "style": "", "style_updated": 0, "seen": []}
 
 
@@ -380,7 +381,7 @@ def _mail_fetch(seen: set) -> list[dict]:
         try:
             m.logout()
         except Exception:
-            pass
+            swallowed()
 
 
 def mail_due(now: float | None = None) -> bool:

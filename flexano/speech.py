@@ -8,6 +8,7 @@ Flexano richtet das selbst ein – mit dem, was gerade da ist:
 Fällt einer aus (Limit, Fehler, kein Key), springt automatisch der nächste ein.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -16,7 +17,7 @@ import re
 import time
 
 from .config import DATA, settings
-from . import providers, store
+from . import providers
 
 CACHE = DATA / "sprach_modelle.json"
 COOLDOWN: dict[str, float] = {}
@@ -78,7 +79,7 @@ async def discover(force: bool = False) -> dict:
     try:
         CACHE.write_text(json.dumps(found))
     except Exception:
-        pass
+        swallowed()
     return found
 
 

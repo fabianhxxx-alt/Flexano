@@ -20,6 +20,7 @@ Das Objekt `flexano` (auch als Modul-Variable FLEXANO verfügbar) bietet:
     flexano.tools() -> Liste der verfügbaren Werkzeug-Namen
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import importlib.util
@@ -327,7 +328,7 @@ def _dashboard_ctx(name: str):
             from .server import broadcast
             await broadcast(ev)
         except Exception:
-            pass
+            swallowed()
 
     async def approve(tool: str, reason: str, args: dict | None = None) -> bool:
         import uuid

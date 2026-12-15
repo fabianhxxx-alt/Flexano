@@ -148,7 +148,6 @@ def _viele_wetterfragen():
 def test_traeumen_macht_vorschlaege(monkeypatch):
     automation.ideas_save({"open": [], "dismissed": [], "accepted": []})
     _viele_wetterfragen()
-    import time as _time
     monkeypatch.setattr(automation.time, "time", lambda: NACHT.timestamp())
 
     async def fake(models, system, user, emit, purpose, default):

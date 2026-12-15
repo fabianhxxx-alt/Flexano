@@ -6,6 +6,7 @@ schreiben, sind gesperrt – egal, welche Zugriffsstufe eingestellt ist. Ergebni
 im eingestellten Abstand neu geholt.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import re
@@ -76,7 +77,7 @@ def check_source(name: str, args: dict) -> str | None:
         if deletes(name, args or {}):
             return "Widgets dürfen nichts löschen."
     except Exception:
-        pass
+        swallowed()
     return None
 
 
@@ -202,7 +203,7 @@ async def _run_custom(w: dict) -> list[str]:
             if z:
                 return z[:MAX_LINES]
         except Exception:
-            pass
+            swallowed()
     return _shorten(text)
 
 
@@ -255,7 +256,7 @@ async def t_widget(a, ctx):
             from .server import broadcast
             await broadcast({"type": "widgets_changed"})
         except Exception:
-            pass
+            swallowed()
         return f"Widget „{w['title']}“ angelegt (Schlüssel {w['key']}, alle {w['interval']} Min. neu). Vorschau:\n{show}"
     if act == "remove":
         return "Entfernt." if remove_custom(str(a.get("key") or "")) else "Gibt es nicht."

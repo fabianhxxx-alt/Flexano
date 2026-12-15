@@ -7,11 +7,13 @@ Deine Daten liegen getrennt vom Programm in ~/.flexano (änderbar mit FLEXANO_HO
 So kann man das Programm aktualisieren oder neu installieren, ohne dass etwas verloren geht.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import copy
 import json
 import os
 import threading
+import time
 from pathlib import Path
 
 from . import i18n as _i18n
@@ -46,7 +48,7 @@ def _move_old_data():
         f = DATA / "settings.json"
         f.write_text(f.read_text().replace(str(old), str(DATA)))
     except Exception:
-        pass
+        swallowed()
     print(f"  📦 Deine Daten sind umgezogen: {old} → {DATA}")
 
 
@@ -58,7 +60,7 @@ def _say(msg: str) -> None:
         try:
             print(msg.encode("ascii", "replace").decode("ascii"))
         except Exception:
-            pass
+            swallowed()
 
 
 def _adopt_old_name():
@@ -92,7 +94,7 @@ for d in (DATA, SKILLS_DIR, WORKSPACE, DATA / "memory", DATA / "agents", DATA / 
 try:
     DATA.chmod(0o700)  # nur du darfst rein
 except Exception:
-    pass
+    swallowed()
 if not any(SKILLS_DIR.rglob("SKILL.md")) and (PKG / "starter_skills").is_dir():  # Start-Skills mitliefern
     import shutil as _sh
     for _p in (PKG / "starter_skills").iterdir():
@@ -274,7 +276,8 @@ DEFAULTS: dict = {
               "voice_browser": "", "rate": "+0%", "style": "", "speak_answers": True, "gemini_model": "gemini-3.8-flash-tts", "sensitivity": 0.5, "barge_in": True, "barge_check": "sofort", "speaker_lock": False, "speaker_threshold": 0.5, "channel_reply": "wenn_sprache", "call_model": "schnell"},
     "media": {"image": "auto", "music": "auto", "video": "auto", "pollinations_music_model": "elevenlabs/music-v2", "pollinations_video_model": "alibaba/wan-2.2-fast",
               "gemini_image_model": "gemini-3.1-flash-image", "gemini_music_model": "lyria-3-clip-preview"},
-    "access": {"scope": "lesen_ueberall", "paths": [], "level": "nachfragen", "smart_approval": True, "sudo_secret": "Admin-Passwort"},
+    "access": {"scope": "lesen_ueberall", "paths": [], "level": "nachfragen", "smart_approval": True, "sudo_secret": "Admin-Passwort",
+               "full_hours": 24, "full_since": 0},
     "vault": {"confirm": True},
     "browser": {"path": "", "visible": False, "idle_minutes": 20, "confirm_words": True},
     "show": {"to_telegram": True},
@@ -366,6 +369,7 @@ SCHEMA.update({
     "learning.remember_env": ("Sich Dinge über den PC merken", "Betriebssystem, Programme, wichtige Ordner.", "bool", None),
     "access.scope": ("Wo darf Flexano arbeiten?", "Überall lesen = darf überall schauen, verändern nur im Arbeitsordner (sonst Nachfrage) · Arbeitsordner = nur in seinem eigenen Ordner · Ausgewählte Ordner = nur in den Ordnern, die du freigibst · Ganzer PC = überall.", "select", ["lesen_ueberall", "arbeitsordner", "ordner", "ganzer_pc"]),
     "access.level": ("Wie viel darf Flexano?", "Voll = alles ohne Nachfrage (nur für Profis) · Klug = harmlose Dinge selbst, Riskantes fragen · Nachfragen = bei allem Verändernden fragen · Nur lesen = schauen, nichts verändern · Aus = keine Datei- und PC-Werkzeuge.", "select", ["nachfragen", "ohne_loeschen", "klug", "voll", "nur_lesen", "aus"]),
+    "access.full_hours": ("„Voll“ automatisch beenden nach (Stunden)", "Danach stellt Flexano selbst auf „Klug“ zurück und sagt Bescheid. 0 = nie (nicht empfohlen).", "number", None),
     "boost.strength": ("Stärke", "Schnell = flott & sparsam · Medium · Stark = gründlich · Ultra = alles an (Rat der Modelle, Doppelprüfung) · Eigene = genau deine Booster-Einstellungen.", "select", ["schnell", "medium", "stark", "ultra", "eigene"]),
     "update.repo": ("GitHub-Repository für Updates", "z. B. „deinname/Flexano“. Leer = wird aus der Git-Adresse gelesen.", "text", None),
     "update.channel": ("Update-Kanal", "stabil = nur fertige Versionen (Releases) · neueste = jede Änderung sofort (für Tester)", "select", ["stabil", "neueste"]),
@@ -468,7 +472,7 @@ def _read_json(p: Path) -> dict:
                 REPAIRS.append(f"{p.name} fehlte – aus der Sicherungskopie wiederhergestellt")
                 return data
             except Exception:
-                pass
+                swallowed()
         return {}
     try:
         return json.loads(p.read_text("utf-8"))
@@ -478,7 +482,7 @@ def _read_json(p: Path) -> dict:
             p.replace(broken)
             os.chmod(broken, 0o600)
         except Exception:
-            pass
+            swallowed()
         try:
             data = json.loads(bak.read_text("utf-8"))
             REPAIRS.append(f"{p.name} war beschädigt – letzte gute Kopie wiederhergestellt (kaputte Datei: {broken.name})")
@@ -566,12 +570,18 @@ class Settings:
             for p in parts[:-1]:
                 cur = cur.setdefault(p, {})
             cur[parts[-1]] = value
+            if path == "access.level":
+                self.data.setdefault("access", {})["full_since"] = time.time() if value == "voll" else 0
             self.save()
 
     def update(self, new: dict) -> None:
         with _lock:
             self._fresh(force=True)
+            before = (self.data.get("access") or {}).get("level")
             self.data = _deep_merge(self.data, new)
+            acc = self.data.get("access") or {}
+            if acc.get("level") != before and "level" in ((new or {}).get("access") or {}):
+                acc["full_since"] = time.time() if acc.get("level") == "voll" else 0
             self.save()
 
     def replace_all(self, new: dict) -> None:

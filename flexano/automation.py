@@ -655,11 +655,36 @@ async def helper_run(broadcast, force: bool = False) -> str:
 
 STARTED = time.time()
 
+async def full_access_expiry(broadcast) -> bool:
+    """Sicherheit: Die Stufe „Voll“ (alles ohne Nachfrage) gilt nur eine begrenzte Zeit, dann wieder „Klug“."""
+    if (settings.get("access.level") or "") != "voll":
+        return False
+    try:
+        hours = float(settings.get("access.full_hours", 24) or 0)
+    except (TypeError, ValueError):
+        hours = 24.0
+    if hours <= 0:
+        return False
+    since = float(settings.get("access.full_since", 0) or 0)
+    if not since:  # alte Einstellung ohne Zeitpunkt: ab jetzt zählen
+        settings.set("access.full_since", time.time())
+        return False
+    if time.time() - since < hours * 3600:
+        return False
+    settings.set("access.level", "klug")
+    from . import channels
+    await channels.deliver("🛡 " + _t("Volle Kontrolle beendet"),
+                           _t("Nach {h} Stunden steht Flexano wieder auf „Klug“: Harmloses macht es selbst, Riskantes fragt es. "
+                              "Wieder einschalten: Einstellungen → Zugriff.", h=f"{hours:g}"), "dashboard", "", broadcast)
+    return True
+
+
 async def loop(broadcast):
     last_doc = time.time()
     while True:
         try:
             await check_triggers(broadcast)
+            await full_access_expiry(broadcast)
             try:
                 from .kalender import remind_loop_tick
                 await remind_loop_tick(broadcast)

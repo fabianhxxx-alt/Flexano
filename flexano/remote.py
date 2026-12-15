@@ -1,5 +1,6 @@
 """Fernzugriff: das Dashboard vom Handy aus benutzen – im Heimnetz oder über einen sicheren Tunnel von überall."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import os
@@ -9,6 +10,7 @@ import re
 import secrets
 import socket
 import time
+from pathlib import Path
 
 from .config import DATA, settings
 from . import providers, store
@@ -45,7 +47,7 @@ def vpn_ip() -> str:
                     except ValueError:
                         pass
     except Exception:
-        pass
+        swallowed()
     return ""
 
 
@@ -219,7 +221,7 @@ async def _drain(p):
         while await p.stdout.readline():
             pass
     except Exception:
-        pass
+        swallowed()
 
 
 async def _tunnel_changed():
@@ -228,7 +230,7 @@ async def _tunnel_changed():
         from . import telegram
         await telegram.register_menu()
     except Exception:
-        pass
+        swallowed()
 
 
 async def autostart_tunnel():

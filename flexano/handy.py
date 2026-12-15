@@ -6,6 +6,7 @@ Die App tauscht den Code gegen ein eigenes Geräte-Token (wie eine Anmeldung, 90
 Am PC lässt sich jedes Gerät einzeln wieder abmelden. Ein neues Fernzugriff-Passwort meldet alle ab.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import hashlib
 import hmac
@@ -198,7 +199,7 @@ async def latest_apk() -> dict | None:
         from . import github_hub
         tok = github_hub.token()
     except Exception:
-        pass
+        swallowed()
     if tok:
         hdr["Authorization"] = f"Bearer {tok}"
     r = await providers.http().get(f"https://api.github.com/repos/{updater.repo()}/releases?per_page=30", headers=hdr, timeout=20)
@@ -232,7 +233,7 @@ async def stream_apk(info: dict):
         if tok:
             hdr["Authorization"] = f"Bearer {tok}"
     except Exception:
-        pass
+        swallowed()
     async with providers.http().stream("GET", info["api_url"], headers=hdr, follow_redirects=True, timeout=120) as r:
         r.raise_for_status()
         async for chunk in r.aiter_bytes(65536):

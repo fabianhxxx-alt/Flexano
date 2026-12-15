@@ -7,6 +7,7 @@
   … alle Befehle: flexano hilfe
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import argparse
 import asyncio
@@ -633,7 +634,7 @@ def _desktop_symbole_auffrischen():
         out = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True, timeout=5).stdout.strip()
         desk = Path(out) if out else desk
     except Exception:
-        pass
+        swallowed()
     # Symbol als App-Symbol installieren. Mit einem Dateipfad als Icon
     # zeichnet der Desktop (z. B. Nemo) das Bild mit weißen Ecken.
     icon_ok = False
@@ -647,7 +648,7 @@ def _desktop_symbole_auffrischen():
                        capture_output=True, timeout=10)
         icon_ok = True
     except Exception:
-        pass
+        swallowed()
     for f in (Path.home() / ".local/share/applications/flexano.desktop", desk / "Flexano.desktop"):
         try:
             s = f.read_text("utf-8")
@@ -665,7 +666,7 @@ def _desktop_symbole_auffrischen():
         try:
             f.write_text(neu, encoding="utf-8")
         except Exception:
-            pass
+            swallowed()
 
 
 def cmd_version(a=None):
@@ -750,7 +751,7 @@ def main(argv: list[str] | None = None):
         try:
             s.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
-            pass
+            swallowed()
     if osapi.IS_WIN and _TTY:
         os.system("")  # Farben (ANSI) in der Windows-Konsole einschalten
     argv = list(sys.argv[1:] if argv is None else argv)

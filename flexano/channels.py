@@ -3,6 +3,7 @@
 Alle Kanäle teilen sich dieselbe Logik (Freigabe, Befehle, Gespräche, Erlaubnis-Fragen per Antwort „ja/immer/nein“).
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import email
@@ -70,7 +71,7 @@ async def voice_note(text: str) -> bytes:
 
 async def handle(ch: str, chat: str, user: str, name: str, text: str, reply, images: list | None = None,
                  audio: tuple | None = None, reply_voice=None):
-    from .agent import Agent, REGLER_TEXT, resolve_approval
+    from .agent import Agent, resolve_approval
     from .server import broadcast
     spoke = False
     if audio:  # Sprachnachricht → Text (mit dem besten verfügbaren Weg)
@@ -162,7 +163,7 @@ async def deliver(title: str, text: str, target: str, sid: str = "", broadcast=N
             from . import osapi
             await asyncio.to_thread(osapi.notify, title, text[:300])
         except Exception:
-            pass
+            swallowed()
         return
     if broadcast:
         await broadcast({"type": "job_done", "name": title, "text": text[:1500], "session": sid})
@@ -271,14 +272,14 @@ async def _discord():
                             try:
                                 audio = ((await providers.http().get(att["url"])).content, att.get("filename") or "voice.ogg")
                             except Exception:
-                                pass
+                                swallowed()
                         if (att.get("content_type") or "").startswith("image/"):
                             try:
                                 import base64
                                 r = await providers.http().get(att["url"])
                                 images.append({"mime": att["content_type"], "data": base64.b64encode(r.content).decode()})
                             except Exception:
-                                pass
+                                swallowed()
 
                     async def reply(msg, _cid=cid):
                         for c in _chunks(msg, 1900):
@@ -437,7 +438,7 @@ async def _matrix():
                             r = await http.get(f"{hs}/_matrix/media/v3/download/{srv}/{mid}", headers=h, timeout=60)
                         audio, body = (r.content, body or "voice.ogg"), ""
                     except Exception:
-                        pass
+                        swallowed()
 
                 async def reply(m, _room=room):
                     await _matrix_send(_room, m)
@@ -532,7 +533,7 @@ def _imap_fetch() -> list[dict]:
         try:
             m.logout()
         except Exception:
-            pass
+            swallowed()
 
 
 def _smtp_send(to: str, subject: str, text: str, in_reply_to: str = ""):
@@ -642,7 +643,7 @@ async def _signal():
                     try:
                         audio = ((await providers.http().get(f"{api}/v1/attachments/{att['id']}", timeout=60)).content, att.get("filename") or "voice.m4a")
                     except Exception:
-                        pass
+                        swallowed()
                     break
             if (not dm.get("message") and not audio) or not src:
                 continue

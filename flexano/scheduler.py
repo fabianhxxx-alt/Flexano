@@ -63,7 +63,6 @@ def next_run(schedule: str, after: float) -> float | None:
 
 async def run_job(job: dict, emit=None):
     from .agent import Agent
-    from . import telegram
     prof = store.agent_get(job["agent"]) if job.get("agent") else None
     sid = store.new_session(title=f"⏰ {job['name']}", source="zeitplan", agent=job.get("agent") or "")
 

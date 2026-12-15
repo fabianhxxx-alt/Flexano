@@ -14,6 +14,7 @@ Rechte pro App („access“):
   lesen      – nur Werkzeuge, die laut App nichts verändern; der Rest ist ausgeblendet
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -210,7 +211,7 @@ class HttpServer:
         try:
             await self._post({"jsonrpc": "2.0", "method": "notifications/initialized"}, 30)
         except Exception:
-            pass  # manche Server antworten darauf nicht – egal
+            swallowed()  # manche Server antworten darauf nicht – egal
 
     async def start(self):
         await self._initialize()
@@ -222,7 +223,7 @@ class HttpServer:
             try:
                 await self._client.aclose()
             except Exception:
-                pass
+                swallowed()
             self._client = None
 
 

@@ -6,6 +6,7 @@ Anruf-Seite (im Browser, auch am Handy) – dort redet ihr ganz normal, freihän
 Der Link enthält einen Einmal-Schlüssel (15 Minuten gültig), damit du ohne Passwort reinkommst.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import secrets
 import time
@@ -68,7 +69,7 @@ async def _ring(c: dict, url: str, hint: str):
         try:
             await channels.notify(f"{title}\n{text}\n\nAnnehmen: {url}" + (f"\n({hint})" if hint else ""), ch)
         except Exception:
-            pass
+            swallowed()
 
 
 def check(cid: str, tok: str) -> dict | None:

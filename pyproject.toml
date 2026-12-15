@@ -28,3 +28,12 @@ include = ["flexano*"]
 [tool.setuptools.package-data]
 flexano = ["web/**/*", "starter_skills/**/*"]
 "flexano.i18n" = ["*.json"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 160
+
+[tool.ruff.lint]
+# F = echte Fehler (fehlende Namen, unbenutzte Imports …), E9 = Syntaxfehler
+select = ["F", "E9"]
+exclude = ["flexano/web/vendor"]

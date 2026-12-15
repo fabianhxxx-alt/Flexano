@@ -4,6 +4,7 @@ Läuft automatisch beim Start und alle 30 Minuten, auf Knopfdruck im Dashboard
 und im Terminal mit:  flexano doctor
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import importlib
@@ -159,7 +160,7 @@ def check_data(fix: bool) -> list:
             store.q("DELETE FROM usage WHERE ts < ?", (time.time() - 120 * 86400,))
             out.append(F(_t("Daten"), _t("Statistik"), "ok", _t("alte Einträge (über 4 Monate) aufgeräumt"), fixed=True))
     except Exception:
-        pass
+        swallowed()
     cps = sorted((DATA / "checkpoints").iterdir()) if (DATA / "checkpoints").exists() else []
     if len(cps) > 300 and fix:
         for d in cps[:-300]:
@@ -231,11 +232,22 @@ def _flexano_pids() -> list[int]:
                 if same:
                     pids.append(p.pid)
         except Exception:
-            pass
+            swallowed()
     return pids
 
 
 async def check_runtime(fix: bool) -> list:
+    try:
+        from .fehler import summary
+        n, top = summary(24)
+        if n:
+            where = " · ".join(f"{w} ×{k}" for w, k, _x in top)
+            out_fehler = F(_t("Laufzeit"), _t("Abgefangene Fehler (24 h)"), "ok" if n < 100 else "warn",
+                           _t("{n} kleinere Fehler abgefangen – häufigste Stellen: {wo}", n=n, wo=where))
+        else:
+            out_fehler = F(_t("Laufzeit"), _t("Abgefangene Fehler (24 h)"), "ok", _t("keine"))
+    except Exception as e:
+        out_fehler = F(_t("Laufzeit"), _t("Abgefangene Fehler (24 h)"), "warn", str(e)[:200])
     from . import agent as agent_mod, channels, mcp, scheduler, store, telegram
     from .automation import triggers_all
     out = []
@@ -295,6 +307,7 @@ async def check_runtime(fix: bool) -> list:
     for t in triggers_all():
         if t["enabled"] and t["type"] == "folder" and not Path(t["config"].get("path", "")).is_dir():
             out.append(F("Laufzeit", _t("Auslöser „{name}“", name=t["name"]), "warn", _t("Ordner gibt es nicht: {pfad}", pfad=t["config"].get("path"))))
+    out.append(out_fehler)
     return out
 
 

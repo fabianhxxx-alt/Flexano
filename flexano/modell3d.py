@@ -6,6 +6,7 @@ Extrusionen …). Flexano baut ihn in einem unsichtbaren Browser ohne Internet z
 Optional: Meshy (echte KI-3D-Modelle, z. B. Figuren/Tiere) mit eigenem Schlüssel im Tresor.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -398,7 +399,7 @@ async def t_model3d_create(a, ctx):
         from . import viewer
         await viewer.show({"path": str(Path(r["path"]) / "modell.glb"), "title": r["title"], "note": f"{size} mm – zum Drehen"}, ctx)
     except Exception:
-        pass
+        swallowed()
     out = (f"✅ 3D-Modell „{r['title']}“ {'geändert' if r['changed'] else 'fertig'} (Name: {r['name']}). Maße (B×H×T): {size} mm, "
            f"{s.get('triangles', '?')} Dreiecke.\nDateien in {r['path']}: modell.glb (ansehen/AR), modell.stl (3D-Druck), modell.obj, vorschau.png")
     if r.get("remaining"):

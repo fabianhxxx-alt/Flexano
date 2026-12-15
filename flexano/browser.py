@@ -6,6 +6,7 @@ Der Agent liest Seiten als nummerierte Liste von Bedienelementen und klickt/tipp
 eingreifen (z. B. zum Einloggen).
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import base64
@@ -180,7 +181,7 @@ async def close():
         try:
             await B.ctx.close()
         except Exception:
-            pass
+            swallowed()
     B.ctx = None
     _note("Browser geschlossen")
     await _push()
@@ -224,14 +225,14 @@ async def _push():
         await broadcast({"type": "browser_frame", "img": base64.b64encode(img).decode() if img else "",
                          "url": p.url if p else "", "title": (await p.title()) if p else "", "tabs": status()["tabs"]})
     except Exception:
-        pass
+        swallowed()
 
 
 async def _settle(p):
     try:
         await p.wait_for_load_state("domcontentloaded", timeout=8000)
     except Exception:
-        pass
+        swallowed()
     await asyncio.sleep(0.6)
 
 
@@ -251,7 +252,7 @@ async def snapshot(p, query: str = "") -> str:
     try:
         title = await p.title()
     except Exception:
-        pass
+        swallowed()
     tabs = _pages()
     head = f"🌐 {title}\n{p.url}" + (f"\nTabs: {len(tabs)} (aktiv: {B.cur + 1})" if len(tabs) > 1 else "")
     from .features import untrusted
@@ -357,7 +358,7 @@ async def _act(a: dict, ctx) -> str:
         try:
             await getattr(p, {"back": "go_back", "forward": "go_forward", "reload": "reload"}[action])(timeout=15000)
         except Exception:
-            pass
+            swallowed()
         await _settle(p)
         return await snapshot(p)
     if action == "screenshot" or action == "look":

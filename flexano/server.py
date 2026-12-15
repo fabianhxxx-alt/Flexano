@@ -1,5 +1,6 @@
 """Lokaler Server: Dashboard + API."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import hashlib
@@ -36,7 +37,7 @@ async def broadcast(ev: dict):
         try:
             q.put_nowait(ev)
         except Exception:
-            pass
+            swallowed()
 
 
 push_mod.BROADCAST = broadcast
@@ -71,7 +72,7 @@ async def lifespan(app):
         if p and p.returncode is None:
             p.terminate()
     except Exception:
-        pass
+        swallowed()
     for t in tasks:
         t.cancel()
     await mcp.stop_all()
@@ -108,7 +109,7 @@ def _save_sessions(d: dict):
     try:
         os.chmod(tmp, 0o600)
     except Exception:
-        pass
+        swallowed()
     tmp.replace(SESSIONS_FILE)
 
 
@@ -185,7 +186,7 @@ def _security_alert(title: str, text: str):
         from . import channels
         asyncio.get_running_loop().create_task(channels.deliver(title, text, settings.get("remote.alert_target") or "dashboard", "", broadcast))
     except Exception:
-        pass
+        swallowed()
 
 
 def _client_id(request: Request) -> str:
@@ -343,7 +344,7 @@ async def index(request: Request):
             from fastapi.responses import RedirectResponse
             return RedirectResponse(f"http://localhost:{request.url.port or 8765}/" + (("?" + request.url.query) if request.url.query else ""), status_code=307)
     except Exception:
-        pass
+        swallowed()
     # Skript direkt einbetten (Werbeblocker blockieren sonst manchmal app.js)
     html = (WEB / "index.html").read_text("utf-8")
     js = (WEB / "app.js").read_text("utf-8").replace("</script", "<\\/script")
@@ -1497,7 +1498,6 @@ async def ext_enable(name: str, body: dict):
 
 @app.post("/api/extensions/{name}/zurueck")
 async def ext_rollback(name: str):
-    from . import featurebau
     return {"text": _t(await featurebau.rollback(extensions.slug(name)))}
 
 
@@ -1976,8 +1976,8 @@ async def show_sibling(i: str, sub: str):
 
 
 # ------------------------------------------------------------------ Programme
-@app.get("/api/apps")
-async def apps_list(q: str = ""):
+@app.get("/api/programme")
+async def programme_list(q: str = ""):
     q = q.lower()
     return [{"id": a["id"], "name": a["name"], "generic": a["generic"]} for a in apps_mod.list_apps()
             if not q or q in a["name"].lower() or q in a["generic"].lower()]
@@ -3095,7 +3095,6 @@ _TV_OK = {"key", "open", "stop", "connect", "default", "devices", "info", "apps"
 
 @app.get("/api/tv")
 async def tv_status():
-    from . import grundlagen
     return {"device": settings.get("tv.device") or "", "apps": sorted({k for k in grundlagen.APPS if k not in ("settings",)}),
             "adb": bool(grundlagen.adb_path())}
 

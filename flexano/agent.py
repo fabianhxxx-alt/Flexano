@@ -17,6 +17,7 @@ Schlau-Booster (für schwache Modelle):
   - Danach: Lernen (Skills, Gedächtnis, Lektionen)
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -222,7 +223,7 @@ def build_system(task_text: str, profile: dict | None, weak: bool, tools: list) 
         if rules:
             parts.append("## Regeln des Nutzers (IMMER befolgen – sie gehen allem anderen vor, nur Sicherheit geht vor)\n" + rules)
     except Exception:
-        pass
+        swallowed()
     team = store.agent_children(profile["name"] if profile else "")
     try:
         from .tools_extra import intents_matching, intents_fired
@@ -231,7 +232,7 @@ def build_system(task_text: str, profile: dict | None, weak: bool, tools: list) 
             parts.append("## Wenn-dann-Merker, die JETZT greifen (unbedingt umsetzen/erwähnen)\n" + "\n".join(f"- Anlass „{h['trigger']}“: {h['action']}" for h in hits))
             intents_fired([h["id"] for h in hits])
     except Exception:
-        pass
+        swallowed()
     try:
         from .kalender import upcoming_text, paused_now
         cal = upcoming_text(3)
@@ -240,7 +241,7 @@ def build_system(task_text: str, profile: dict | None, weak: bool, tools: list) 
         if paused_now():
             parts.append("Hinweis: Laut Kalender hat der Nutzer gerade frei/Urlaub – keine unnötigen Störungen.")
     except Exception:
-        pass
+        swallowed()
     if team and any(t.name == "delegate" for t in tools):
         parts.append("## Dein Team (gib passende Teilaufgaben mit delegate an sie ab)\n" +
                      "\n".join(f"- {c.get('icon', '🤖')} {c['name']} ({c.get('role') or '-'}): {c['description']}" for c in team))
@@ -255,14 +256,14 @@ def build_system(task_text: str, profile: dict | None, weak: bool, tools: list) 
         from .notizen import for_prompt
         parts.append(for_prompt())
     except Exception:
-        pass
+        swallowed()
     try:
         from .assistent import for_prompt as assist_prompt
         ap = assist_prompt()
         if ap:
             parts.append(ap)
     except Exception:
-        pass
+        swallowed()
     if m:
         parts.append("## Deine Notizen\n" + m.replace("\n§\n", "\n- "))
     if lessons:
@@ -801,14 +802,14 @@ class Agent:
         try:
             await self.emit_cb(ev)
         except Exception:
-            pass
+            swallowed()
         if ev["type"] in ("subagent", "start", "final"):
             try:
                 from .server import broadcast
                 await broadcast({"type": "team_live", "event": ev["type"], "agent": ev.get("agent") if ev["type"] == "subagent" else (self.profile or {}).get("name", ""),
                                  "state": ev.get("state") or ev["type"], "depth": self.depth, "task": (ev.get("task") or "")[:120]})
             except Exception:
-                pass
+                swallowed()
 
     async def approve(self, tool: str, reason: str, args: dict | None = None) -> bool:
         aid = uuid.uuid4().hex[:8]
@@ -839,7 +840,7 @@ class Agent:
             from .server import broadcast
             await broadcast({"type": "question", "id": qid, "question": question, "options": opts, "multi": multi, "source": self.source, "secret": secret})
         except Exception:
-            pass
+            swallowed()
         if self.source == "telegram" or settings.get("telegram.enabled"):
             from . import telegram
             asyncio.create_task(telegram.ask_question(qid, question + ("\n\n🔐 Schick mir den Wert als Antwort – ich lege ihn sofort in den Tresor und lösche deine Nachricht." if secret else ""), opts))
@@ -853,7 +854,7 @@ class Agent:
                 from .server import broadcast
                 await broadcast({"type": "question_done", "id": qid})
             except Exception:
-                pass
+                swallowed()
 
     async def spawn(self, task: str, agent_name: str, parent: Ctx) -> str:
         prof = store.agent_get(agent_name) if agent_name else None
@@ -965,7 +966,7 @@ class Agent:
                     from .studio import FORCE, directives
                     FORCE.set(directives(user_text))  # „diesmal mit …“ aus dem „+“-Menü
                 except Exception:
-                    pass
+                    swallowed()
             if self.depth == 0 and not files and not self._imgs:
                 try:
                     from .grundlagen import tv_quick

@@ -6,11 +6,11 @@ der Reihe nach, was mit den vorhandenen Keys geht, und fällt am Ende auf lokale
 - Video lokal: Bilder + Musik werden mit ffmpeg zu einem Video mit sanften Kamerafahrten.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import array
 import asyncio
 import base64
-import json
 import math
 import random
 import time
@@ -18,7 +18,7 @@ import urllib.parse
 from pathlib import Path
 
 from .config import settings
-from . import providers, store
+from . import providers
 
 KIND_DIR = {"image": "bilder", "music": "musik", "video": "videos"}
 ORDER = {
@@ -339,7 +339,7 @@ async def _slideshow(prompt: str, seconds: int) -> Path:
         try:
             imgs.append((await image(str(sc.get("image") or prompt), 1280, 720))["path"])
         except Exception:
-            pass
+            swallowed()
     if not imgs:
         raise RuntimeError("keine Bilder für das Video")
     per = max(2.5, seconds / len(imgs))
@@ -358,7 +358,7 @@ async def _slideshow(prompt: str, seconds: int) -> Path:
         mus = await music(str(plan.get("music") or "calm background music"), int(per * len(imgs)), "lokal")
         await _run(exe, "-y", "-loglevel", "error", "-i", str(tmp), "-i", mus["path"], "-c:v", "copy", "-c:a", "aac", "-shortest", str(out), timeout=300)
     except Exception:
-        pass
+        swallowed()
     if out.exists():
         tmp.unlink(missing_ok=True)
     else:

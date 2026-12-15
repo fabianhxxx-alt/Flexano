@@ -1,5 +1,6 @@
 """Werkzeuge, die der Agent benutzen kann."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import ast
 import asyncio
@@ -10,7 +11,6 @@ import os
 import re
 import shlex
 import shutil
-import subprocess
 import sys
 import time
 import urllib.parse
@@ -293,7 +293,7 @@ def html_to_text(h: str) -> tuple[str, str]:
     try:
         p.feed(h)
     except Exception:
-        pass
+        swallowed()
     txt = re.sub(r"[ \t]+", " ", "".join(p.out))
     txt = re.sub(r"\n\s*\n+", "\n\n", txt).strip()
     return p.title.strip(), txt
@@ -318,7 +318,7 @@ async def _s_bing(c, qy):
                     import base64
                     href = base64.urlsafe_b64decode(u[2:] + "=" * (-len(u[2:]) % 4)).decode()
                 except Exception:
-                    pass
+                    swallowed()
             sn = re.search(r"<p[^>]*>(.*?)</p>", block, re.S)
             out.append((_strip(m.group(2)), href, _strip(sn.group(1) if sn else "")))
     return out

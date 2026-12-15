@@ -1,6 +1,7 @@
 """Werkstatt: Werkzeuge, Erweiterungen und Skills mit den eigenen KI-Modellen bauen, ändern, reparieren –
 oder außerhalb (VS Code …) entwickeln: geänderte Dateien werden automatisch neu geladen."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -11,7 +12,7 @@ import sys
 from pathlib import Path
 
 from . import osapi
-from .config import DATA, settings
+from .config import settings
 from . import extensions, features, store
 
 TOOL_FORMAT = '''"""Kurze Beschreibung"""
@@ -216,7 +217,7 @@ def detect_editors() -> list[dict]:
                 label = next(l for i, l, _, _ in EDITORS if i == eid) + " (Flatpak)"
                 out.append({"id": eid, "label": label, "cmd": ["flatpak", "run", app], "terminal": False})
     except Exception:
-        pass
+        swallowed()
     return out
 
 

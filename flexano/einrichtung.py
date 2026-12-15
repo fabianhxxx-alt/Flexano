@@ -4,6 +4,7 @@ Reihenfolge wie bei OpenClaw/Hermes: erst die KI (Key eintragen → echte Test-A
 (Kanäle wie Telegram, Sprechen, Rechte, Fernzugriff, Autostart). Jeder Teil geht auch einzeln: `flexano setup kanäle`.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import getpass
@@ -57,7 +58,7 @@ async def models_of(p: str) -> list[str]:
     try:
         LIST_CACHE.write_text(json.dumps(cache))
     except Exception:
-        pass
+        swallowed()
     return ids
 
 
@@ -196,7 +197,7 @@ async def auto_assign(verbose: bool = False) -> list[str]:
 # ------------------------------------------------------------------ Kanäle
 def setup_telegram():
     import httpx
-    from .cli import say, ask, yes, head, OK, FAIL, WARN, B, X, D, running
+    from .cli import say, yes, head, OK, FAIL, WARN, B, X, D, running
     head(_t("Telegram einrichten"))
     say(_t("1. Öffne in Telegram den Chat mit @BotFather und schreib /newbot"))
     say(_t("2. Gib deinem Bot einen Namen (z. B. „Mein Flexano“) und einen Benutzernamen, der auf „bot“ endet"))
@@ -252,7 +253,7 @@ def setup_telegram():
             from .cli import url
             httpx.post(url() + "/api/telegram/restart", timeout=20)
         except Exception:
-            pass
+            swallowed()
     say(f"{D}" + _t("Telegram startet mit Flexano. Tipp: /anruf im Telegram-Chat = telefonieren.") + X)
 
 
@@ -394,7 +395,7 @@ def _section_rechte():
 
 
 def _section_fernzugriff():
-    from .cli import head, choose, say, ask, OK, WARN, B, X
+    from .cli import head, choose, say, OK, WARN, B, X
     head("5 · " + _t("Vom Handy aus benutzen (Fernzugriff)"))
     m = choose(_t("Fernzugriff"), [("aus", _t("Aus – nur an diesem PC")), ("lan", _t("Im WLAN (Handy im selben Netz)")),
                               ("tunnel", _t("Von überall (sicherer Tunnel, lädt einmalig cloudflared)"))], 1)

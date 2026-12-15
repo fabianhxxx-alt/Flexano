@@ -5,6 +5,7 @@ Bewusst schlank: nur Standardbibliothek + httpx/psutil (sind schon da). Was grö
 • ADB  → offizielle Google „platform-tools“ (~8 MB, Prüfsumme wird kontrolliert)
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import hashlib
@@ -78,7 +79,7 @@ def own_network(ip: str = "") -> ipaddress.IPv4Network | None:
                     # große Netze nicht komplett absuchen – nur die eigene /24-Nachbarschaft
                     return net if net.prefixlen >= 22 else ipaddress.ip_network(f"{ip}/24", strict=False)
     except Exception:
-        pass
+        swallowed()
     return ipaddress.ip_network(f"{ip}/24", strict=False) if not ip.startswith("127.") else None
 
 
@@ -252,7 +253,7 @@ async def t_network(a, ctx):
             w = await TOOLS["pc"].fn({"action": "wifi_status"}, ctx)
             lines.append("WLAN: " + _cut(str(w), 600))
         except Exception:
-            pass
+            swallowed()
         r = await _port_open("1.1.1.1", 443, 2)
         lines.append("Internet: " + ("erreichbar ✅" if r else "NICHT erreichbar ❌"))
         return "\n".join(lines)

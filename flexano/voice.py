@@ -1,5 +1,6 @@
 """Sprache: Spracherkennung (Cloud oder lokal), Stimmen (Browser, Gemini, Edge, OpenAI, Piper lokal), Weckwort."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import io
@@ -57,7 +58,7 @@ async def elevenlabs_voices() -> list:
             _EL_CACHE.update(ts=time.time(), list=lst)
             return lst
     except Exception:
-        pass
+        swallowed()
     return VOICES["elevenlabs"]
 STT_LABEL = {"cloud": "Cloud (schnell, z. B. Groq Whisper)", "lokal": "Lokal (faster-whisper, offline & privat)"}
 PIPER_DIR = DATA / "voices" / "piper"
@@ -93,7 +94,7 @@ def options() -> dict:
             tts.append({"id": "compat:" + r, "label": f"{prov}: {model.split('/')[-1]}", "ready": speech._keyed(p), "voices": ["alloy", "nova", "echo", "onyx"],
                         "key": voice_key("compat:" + r), "need": f"{prov}-Key", "free_text": True})
     except Exception:
-        pass
+        swallowed()
     tts.append({"id": "anthropic", "label": "Anthropic (Claude) – bietet keine Stimme an", "ready": False, "voices": [], "key": "", "info": True,
                 "need": "Claude kann denken, aber nicht sprechen – nimm eine andere Stimme dazu"})
     stt = [{"id": "cloud", "label": STT_LABEL["cloud"], "ready": bool(settings.get("models.speech_to_text")), "model": settings.get("models.speech_to_text")},

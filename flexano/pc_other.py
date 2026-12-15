@@ -3,6 +3,7 @@
 Gibt None zurück, wenn pc.py die Aktion selbst plattformneutral erledigt (z. B. Bildschirm ansehen).
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import json
@@ -206,7 +207,7 @@ async def _camera(v: str, ctx) -> str:
         from . import viewer
         await viewer.show({"path": str(f), "title": "Kamera-Foto"}, ctx)
     except Exception:
-        pass
+        swallowed()
     return f"Foto gespeichert und gezeigt: {f}"
 
 

@@ -4,6 +4,7 @@ Einrichtung: Bei @BotFather einen Bot anlegen, Token im Dashboard eintragen, Tel
 Dann dem Bot schreiben – beim ersten Mal erscheint im Dashboard eine Freigabe-Anfrage.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import re
@@ -100,7 +101,7 @@ def _allowed(uid: int) -> bool:
 
 
 async def _handle(msg: dict):
-    from .agent import Agent, REGLER_TEXT
+    from .agent import Agent
     chat_id = msg["chat"]["id"]
     user = msg.get("from", {})
     uid = user.get("id")
@@ -148,7 +149,7 @@ async def _handle(msg: dict):
                 try:
                     await api("deleteMessage", chat_id=chat_id, message_id=msg.get("message_id"))
                 except Exception:
-                    pass
+                    swallowed()
                 await send(chat_id, "🔐 " + _t("Sicher im Tresor gespeichert (deine Nachricht habe ich gelöscht). Ich mache weiter."))
             else:
                 await send(chat_id, "✅ " + _t("Danke, ich mache weiter."))
@@ -184,7 +185,6 @@ async def _handle(msg: dict):
             await send(chat_id, "📝 " + _t("Nehme ich gleich mit auf."))
             return
     await api("sendChatAction", chat_id=chat_id, action="typing")
-    last_status = {"t": 0}
 
     draft = {"id": None, "steps": [], "state": {}, "head": _t("Ich arbeite daran …")}
 
@@ -202,7 +202,7 @@ async def _handle(msg: dict):
             else:
                 await api("editMessageText", chat_id=chat_id, message_id=draft["id"], text=draft_text())
         except Exception:
-            pass
+            swallowed()
 
     async def emit(ev):
         if ev.get("depth"):
@@ -224,7 +224,7 @@ async def _handle(msg: dict):
             try:
                 await api("sendChatAction", chat_id=chat_id, action="typing")
             except Exception:
-                pass
+                swallowed()
     from .server import broadcast
 
     async def both(ev):
@@ -282,7 +282,7 @@ async def run_command(chat_id, name: str, arg: str = ""):
         try:
             await api("sendMessage", chat_id=chat_id, text=_t("Antippen zum Ändern:"), reply_markup={"inline_keyboard": rows})
         except Exception:
-            pass
+            swallowed()
 
 
 async def _tunnel_then_call(chat_id):

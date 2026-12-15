@@ -1,11 +1,10 @@
 """Weitere Werkzeuge (werden von tools.py geladen)."""
 from __future__ import annotations
+from .fehler import swallowed
 
-import json
 import time
 import urllib.parse
 
-from .config import settings
 from . import features, providers, store
 from .tools import S, _cut, _path, tool
 
@@ -367,7 +366,7 @@ async def t_calendar(a, ctx):
                 from .server import broadcast
                 await broadcast({"type": "calendar_changed"})
             except Exception:
-                pass
+                swallowed()
             return f"Eingetragen (ID {e['id']}): {K.fmt(e)}"
         if act == "update":
             old = K.get(a.get("id", ""))

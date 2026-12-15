@@ -190,7 +190,7 @@ async def periodic(broadcast=None):
 
 # ------------------------------------------------------------------ Terminal
 def cli(fix: bool = False):
-    from .cli import B, D, X, G, Y, R, say, head, yes
+    from .cli import B, D, X, G, Y, R, say, head
     col = {"ok": G + "✔" + X, "teilweise": Y + "!" + X, "fehlt": R + "✘" + X, "optional": D + "·" + X}
     if fix:
         say("Richte ein, was mit deinen Keys geht …")

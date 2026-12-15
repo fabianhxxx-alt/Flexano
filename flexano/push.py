@@ -5,6 +5,7 @@
 - „Nur wenn ich weg bin“: Das Dashboard meldet, ob es gerade sichtbar ist. Schaust du gerade hin, kommt keine Push.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import time
@@ -50,7 +51,7 @@ async def send(title: str, text: str, kind: str = "info", session: str = "", pho
                 if await asyncio.to_thread(osapi.notify, title, text[:300]):
                     where.append("PC")
             except Exception:
-                pass
+                swallowed()
     if c.get("phone", True) if phone is None else phone:
         from . import channels
         ready = [ch for ch in (settings.get("channels.notify") or [])

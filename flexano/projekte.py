@@ -6,6 +6,7 @@ Schnittstelle also NICHT bedienen. Jedes Projekt hat einen geheimen Link (auch f
 Spielstände/Einstellungen (localStorage) speichert Flexano pro Projekt.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import asyncio
 import hashlib
@@ -403,7 +404,7 @@ async def test_web(d: Path) -> dict:
                     if await btn.count():
                         await btn.click(timeout=2000)
                 except Exception:
-                    pass
+                    swallowed()
                 await page.mouse.click(550, 375)
                 for k in ("Space", "ArrowRight", "ArrowUp", "ArrowLeft", "Enter"):
                     await page.keyboard.press(k)
@@ -551,7 +552,7 @@ async def t_project_build(a, ctx):
             from . import viewer
             await viewer.show({"url": r["link"], "title": r["title"], "note": "Dein Projekt – läuft abgeschottet"}, ctx)
         except Exception:
-            pass
+            swallowed()
     else:
         lines.append("Starten: project_run (fragt vorher). Als .exe: project_export format=exe.")
     if r["problems"]:

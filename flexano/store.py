@@ -1,5 +1,6 @@
 """Alles, was gespeichert wird: Verlauf, Gedächtnis, Skills, Agenten, Zeitplan, Statistik."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import json
 import math
@@ -381,7 +382,7 @@ def skill_save(name: str, description: str, body: str, created_by: str = "flexan
             a, b, c = existing["meta"]["version"].split(".")
             meta["version"] = f"{a}.{int(b) + 1}.0"
         except Exception:
-            pass
+            swallowed()
     text = "---\n" + yaml.safe_dump(meta, allow_unicode=True, sort_keys=False) + "---\n\n" + body.strip() + "\n"
     (d / "SKILL.md").write_text(text, "utf-8")
     return ("Skill aktualisiert: " if existing else "Skill angelegt: ") + slug
@@ -491,7 +492,7 @@ def agents_all(create_defaults: bool = True) -> list[dict]:
                 a["icon"] = d.get("icon", "🤖")
             out.append(a)
         except Exception:
-            pass
+            swallowed()
     return out
 
 

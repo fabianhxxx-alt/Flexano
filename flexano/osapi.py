@@ -4,6 +4,7 @@ Andere Module fragen hier nach („öffne diese Datei“, „Lautstärke 40 %“
 Linux-Befehle aufzurufen. Was es auf einem System nicht gibt, meldet eine klare Fehlermeldung (Unsupported).
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import os
 import platform
@@ -318,7 +319,7 @@ def kill(pid: int | None = None, name: str = "", force: bool = False) -> int:
                 p.kill() if force else p.terminate()
                 n += 1
         except Exception:
-            pass
+            swallowed()
     return n
 
 
@@ -341,7 +342,7 @@ def ram_gb() -> float:
                 if line.startswith("MemTotal"):
                     return round(int(line.split()[1]) / 2**20, 1)
         except Exception:
-            pass
+            swallowed()
     return 0.0
 
 
@@ -394,7 +395,7 @@ def _mac_wifi_dev() -> str:
             if "Wi-Fi" in l or "AirPort" in l:
                 return lines[i + 1].split(":", 1)[1].strip()
     except Exception:
-        pass
+        swallowed()
     return "en0"
 
 
@@ -551,7 +552,7 @@ def own_family() -> set[int]:
         out |= {p.pid for p in me.parents()}
         out |= {p.pid for p in me.children(recursive=True)}
     except Exception:
-        pass
+        swallowed()
     return out
 
 
@@ -578,7 +579,7 @@ def flexano_pids(home: str) -> list[int]:
             if env is None or env.get("FLEXANO_HOME", "") == home:
                 out.append(p.pid)
         except Exception:
-            pass
+            swallowed()
     return out
 
 
@@ -594,7 +595,7 @@ def _proc_pids(home: str) -> list[int]:
                 if env.get(b"FLEXANO_HOME", b"").decode() == home:
                     out.append(int(d.name))
         except Exception:
-            pass
+            swallowed()
     return out
 
 
@@ -608,7 +609,7 @@ def terminate(pid: int, force: bool = False):
         try:
             os.kill(pid, signal.SIGTERM if not force or IS_WIN else signal.SIGKILL)
         except Exception:
-            pass
+            swallowed()
 
 
 def chmod_private(path: Path, directory: bool = False):
@@ -618,4 +619,4 @@ def chmod_private(path: Path, directory: bool = False):
     try:
         os.chmod(path, 0o700 if directory else 0o600)
     except Exception:
-        pass
+        swallowed()

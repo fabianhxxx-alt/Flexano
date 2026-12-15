@@ -1,5 +1,6 @@
 """Lokale KI-Modelle (Ollama, LM Studio, llama.cpp, Jan): erkennen, empfehlen, herunterladen, fest eintragen."""
 from __future__ import annotations
+from .fehler import swallowed
 
 import json
 import os
@@ -57,7 +58,7 @@ async def status() -> dict:
                     info["running"] = True
                     info["models"] = [{"name": m.get("id"), "size_gb": None} for m in r.json().get("data", [])]
         except Exception:
-            pass
+            swallowed()
         out["engines"][name] = info
     out["local_only"] = bool(settings.get("models.local_only"))
     out["pulls"] = PULLS

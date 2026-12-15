@@ -1300,7 +1300,7 @@ async function appsOpen(id, app) {
   const r = await api("POST", "/api/apps/open", { item: id, app: app === "__default" ? "" : app }); toast(r.msg); if ($("shApps")) $("shApps").value = "";
 }
 async function showApps(item) {
-  const list = await api("GET", "/api/apps");
+  const list = await api("GET", "/api/programme");
   $("shMain").innerHTML = `<b>🧰 ${t("Installierte Programme ({n})", { n: list.length })}</b><p class="small muted">${item ? t("Klick = Datei damit öffnen.") : t("Klick = Programm starten. Flexano kann alle diese Programme benutzen („Öffne die Datei mit GIMP“).")}</p>
     <input type="text" placeholder="${t("Suchen …")}" oninput="document.querySelectorAll('#appGrid div').forEach(d=>d.style.display=d.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')" style="margin-bottom:8px">
     <div class="fold" id="appGrid">${list.map((a) => `<div title="${esc(a.generic)}" onclick="appsLaunch('${esc(a.id)}','${item || ""}')">${esc(a.name)}<div class="small muted">${esc(a.generic || "")}</div></div>`).join("")}</div>`;
@@ -1913,7 +1913,7 @@ function drawAccPill() {
     `<div class="opt" onclick="closePops();show('access')">${ic("settings")}<div><b>${t("Mehr: Ordner & Rechte")}</b><small>${t("Wo Flexano lesen und schreiben darf")}</small></div></div>`;
 }
 async function setAcc(k) {
-  if (k === "voll" && !await fxConfirm(t("Voller Zugriff: Flexano macht dann alles ohne Nachfrage – auch Löschen und Programme ausführen. Wirklich?"), { danger: true, ok: t("Ja") })) return;
+  if (k === "voll" && !await fxConfirm(t("Voller Zugriff: Flexano macht dann alles ohne Nachfrage – auch Löschen und Programme ausführen. Nach 24 Stunden stellt es sich von selbst wieder auf „Klug“. Wirklich?"), { danger: true, ok: t("Ja") })) return;
   closePops(); await setSetting("access.level", k); drawAccPill(); toast("🛡 " + LEVEL_ACC[k][0]);
 }
 async function accPreset(full) {

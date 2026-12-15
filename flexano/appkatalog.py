@@ -8,6 +8,7 @@ Flexano zeigt nur die öffentlichen Einträge an. Die Programme selbst kommen di
 (npm, PyPI oder deren eigene Server) – Flexano liefert nichts davon mit.
 """
 from __future__ import annotations
+from .fehler import swallowed
 
 import re
 import shutil
@@ -281,7 +282,7 @@ async def ha_install() -> None:
                         HA_INSTALL.update(done=True, step="Fertig! Öffne http://localhost:8123, lege dein Konto an – dann hier „Verbinden“ drücken.")
                         return
             except Exception:
-                pass
+                swallowed()
             await asyncio.sleep(5)
         raise RuntimeError("Home Assistant antwortet nach 10 Minuten noch nicht – „docker logs homeassistant“ zeigt, warum.")
     except Exception as e:
