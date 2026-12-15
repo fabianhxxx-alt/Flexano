@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Flexano 3D-Werkbank</title>
+<script type="importmap">{"imports": {"three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/"}}</script>
+</head><body style="margin:0;background:#eef1f5">
+<script type="module">
+/* Unsichtbare 3D-Werkbank für Flexano: baut Modelle aus dem Bauplan der KI, rendert Ansichten, exportiert GLB/STL/OBJ.
+   Läuft nur in einem unsichtbaren Browser ohne Internet (Flexano sperrt alle fremden Adressen). */
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
+import * as BGU from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { STLExporter } from "three/addons/exporters/STLExporter.js";
+import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
+
+const LOADERS = { glb: ["GLTFLoader", "GLTFLoader"], gltf: ["GLTFLoader", "GLTFLoader"], obj: ["OBJLoader", "OBJLoader"], stl: ["STLLoader", "STLLoader"],
+  ply: ["PLYLoader", "PLYLoader"], fbx: ["FBXLoader", "FBXLoader"], "3mf": ["3MFLoader", "ThreeMFLoader"], dae: ["ColladaLoader", "ColladaLoader"] };
+
+async function load(url) {
+  const ext = url.split("?")[0].split(".").pop().toLowerCase();
+  const m = LOADERS[ext]; if (!m) throw new Error("Unbekanntes 3D-Format: " + ext);
+  const L = (await import(`three/addons/loaders/${m[0]}.js`))[m[1]];
+  const res = await new L().loadAsync(url);
+  let obj = res.scene || res;
+  if (obj.isBufferGeometry) { obj.computeVertexNormals(); obj = new THREE.Mesh(obj, new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: .6 })); }
+  return obj;
+}
+
+function helpers(scene) {
+  const mats = {};
+  const H = {
+    THREE,
+    mat(color = "#9aa4b2", o = {}) {
+      const k = color + JSON.stringify(o);
+      return mats[k] ||= new THREE.MeshStandardMaterial({ color, metalness: o.metal ?? 0, roughness: o.rough ?? 0.55, transparent: (o.opacity ?? 1) < 1, opacity: o.opacity ?? 1 });
+    },
+    mesh(geo, color, pos = [0, 0, 0], rot = [0, 0, 0], o = {}) {
+      const m = new THREE.Mesh(geo, color && color.isMaterial ? color : H.mat(color, o));
+      m.position.set(...pos); m.rotation.set(...rot.map((d) => d * Math.PI / 180)); (o.parent || scene).add(m); return m;
+    },
+    box: (w, h, d, color, pos, rot, o = {}) => H.mesh(o.r ? new RoundedBoxGeometry(w, h, d, 4, o.r) : new THREE.BoxGeometry(w, h, d), color, pos, rot, o),
+    cylinder: (rTop, rBottom, h, color, pos, rot, o = {}) => H.mesh(new THREE.CylinderGeometry(rTop, rBottom, h, o.seg || 64, 1, !!o.open), color, pos, rot, o),
+    sphere: (r, color, pos, rot, o = {}) => H.mesh(new THREE.SphereGeometry(r, o.seg || 48, Math.round((o.seg || 48) / 2)), color, pos, rot, o),
+    cone: (r, h, color, pos, rot, o = {}) => H.mesh(new THREE.ConeGeometry(r, h, o.seg || 64), color, pos, rot, o),
+    torus: (r, tube, color, pos, rot, o = {}) => H.mesh(new THREE.TorusGeometry(r, tube, 32, o.seg || 96, (o.arc ?? 360) * Math.PI / 180), color, pos, rot, o),
+    // Drehkörper (Vase, Tasse, Flasche …): Profilpunkte [[radius, höhe], …] von unten nach oben
+    lathe: (pts, color, pos, rot, o = {}) => H.mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), o.seg || 96), color, pos, rot, o),
+    // Umriss [[x, y], …] (in der XY-Ebene) mit Löchern [[[x,y],…], …] in die Tiefe ziehen (Schilder, Halter, Ausstecher …)
+    extrude(outline, depth, color, pos, rot, o = {}) {
+      const s = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+      for (const hole of o.holes || []) s.holes.push(new THREE.Path(hole.map(([x, y]) => new THREE.Vector2(x, y))));
+      const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: !!o.bevel, bevelSize: o.bevel || 0, bevelThickness: o.bevel || 0, bevelSegments: 3, curveSegments: 32 });
+      return H.mesh(geo, color, pos, rot, o);
+    },
+    circle: (r, n = 48, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(i / n * Math.PI * 2), cy + r * Math.sin(i / n * Math.PI * 2)]),
+    tube: (points, radius, color, o = {}) => H.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), !!o.closed), o.seg || 128, radius, 16, !!o.closed), color, [0, 0, 0], [0, 0, 0], o),
+    parametric: (fn, color, o = {}) => H.mesh(new ParametricGeometry((u, v, t) => t.set(...fn(u, v)), o.seg || 64, o.seg || 64), color, [0, 0, 0], [0, 0, 0], o),
+    group(pos = [0, 0, 0], rot = [0, 0, 0], parent) { const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot.map((d) => d * Math.PI / 180)); (parent || scene).add(g); return g; },
+    // vorhandenes Modell (angehängte Datei) laden und einbauen
+    async load(name, pos = [0, 0, 0], rot = [0, 0, 0], scale = 1) { const o = await load("/work/" + encodeURIComponent(name)); o.position.set(...pos); o.rotation.set(...rot.map((d) => d * Math.PI / 180)); o.scale.setScalar(scale); scene.add(o); return o; },
+    merge: BGU.mergeGeometries,
+  };
+  return H;
+}
+
+function stats(root) {
+  let tris = 0, meshes = 0, bad = false;
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    meshes++;
+    const g = o.geometry, pos = g.attributes.position;
+    if (!pos) return;
+    tris += (g.index ? g.index.count : pos.count) / 3;
+    for (let i = 0; i < Math.min(pos.array.length, 300000); i++) if (!Number.isFinite(pos.array[i])) { bad = true; break; }
+  });
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.isEmpty() ? [0, 0, 0] : box.getSize(new THREE.Vector3()).toArray();
+  return { triangles: Math.round(tris), meshes, nan: bad, size: size.map((v) => Math.round(v * 10) / 10), min: box.isEmpty() ? [0, 0, 0] : box.min.toArray() };
+}
+
+function views(scene, label) {
+  const S = 384, out = document.createElement("canvas"); out.width = S * 2; out.height = S * 2;
+  const ctx = out.getContext("2d");
+  let r;
+  try { r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); } catch (e) { return ""; }
+  r.setSize(S, S); r.setClearColor(0xeef1f5);
+  const box = new THREE.Box3().setFromObject(scene), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z, 0.001) * 1.9;
+  const lights = new THREE.Group();
+  lights.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(d, d * 1.5, d * 0.8); lights.add(dl);
+  const grid = new THREE.GridHelper(Math.max(size.x, size.z, 1) * 2, 10, 0xb8c0cc, 0xd4dae2); grid.position.set(c.x, box.min.y, c.z);
+  scene.add(lights); scene.add(grid);
+  const cams = [["vorne", [0, 0.15, 1]], ["rechts", [1, 0.15, 0]], ["oben", [0, 1, 0.001]], ["schräg", [0.8, 0.6, 0.9]]];
+  cams.forEach(([name, dir], i) => {
+    const cam = new THREE.PerspectiveCamera(35, 1, d / 100, d * 20);
+    const v = new THREE.Vector3(...dir).normalize().multiplyScalar(d * 1.25);
+    cam.position.copy(c).add(v); cam.lookAt(c);
+    r.render(scene, cam);
+    ctx.drawImage(r.domElement, (i % 2) * S, Math.floor(i / 2) * S);
+    ctx.fillStyle = "#334"; ctx.font = "15px sans-serif"; ctx.fillText(name, (i % 2) * S + 10, Math.floor(i / 2) * S + 22);
+  });
+  ctx.fillStyle = "#334"; ctx.font = "13px sans-serif";
+  ctx.fillText(label || "", 10, S * 2 - 10);
+  scene.remove(lights); scene.remove(grid); r.dispose();
+  return out.toDataURL("image/png");
+}
+
+function b64(buf) {
+  const u = new Uint8Array(buf.buffer ? buf.buffer : buf, buf.byteOffset || 0, buf.byteLength); let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function exports(scene, want) {
+  const out = {};
+  const meshesOnly = new THREE.Group();
+  scene.updateMatrixWorld(true);
+  if (want.includes("glb")) {
+    const wrap = new THREE.Group(); wrap.scale.setScalar(0.001);  // Bauplan in mm → GLB in Metern (richtige Größe in AR/Viewern)
+    for (const ch of [...scene.children]) wrap.add(ch.clone());
+    const glb = await new GLTFExporter().parseAsync(wrap, { binary: true });
+    out.glb = b64(new Uint8Array(glb));
+  }
+  if (want.includes("stl")) out.stl = b64(new STLExporter().parse(scene, { binary: true }));
+  if (want.includes("obj")) out.obj = new OBJExporter().parse(scene);
+  return out;
+}
+
+window.flex = async (task) => {
+  const scene = new THREE.Scene();
+  const res = { ok: false };
+  try {
+    if (task.code) {
+      const H = helpers(scene);
+      const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+      await new AsyncFunction("THREE", "scene", "H", task.code)(THREE, scene, H);
+    } else if (task.file) {
+      const o = await load("/work/" + encodeURIComponent(task.file));
+      if (task.unit === "m") o.scale.multiplyScalar(1000);  // GLB/GLTF sind in Metern → für Maße/Druck in mm
+      scene.add(o);
+    }
+    res.stats = stats(scene);
+    if (!res.stats.meshes) throw new Error("Das Modell ist leer – es wurde nichts zur Szene hinzugefügt (H.box, H.cylinder … oder scene.add).");
+    if (res.stats.nan) throw new Error("Das Modell enthält ungültige Zahlen (NaN) – Berechnung prüfen.");
+    if (res.stats.triangles > 3000000) throw new Error(`Viel zu fein (${res.stats.triangles} Dreiecke) – weniger Segmente benutzen.`);
+    const s = res.stats.size;
+    res.preview = views(scene, `${s[0]} × ${s[1]} × ${s[2]} mm · ${res.stats.triangles} Dreiecke`);
+    res.files = await exports(scene, task.export || []);
+    res.ok = true;
+  } catch (e) {
+    res.error = String(e && e.stack ? e.stack.split("\n").slice(0, 3).join(" | ") : e).slice(0, 900);
+  }
+  return res;
+};
+window.ready = true;
+</script></body></html>

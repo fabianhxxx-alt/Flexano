@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>An Flexano</title><link rel="stylesheet" href="app.css"></head>
+<body><main>
+  <div class="row between"><div class="brand" style="margin:6px 0"><div class="logo"></div><b data-t>An Flexano</b></div>
+    <button class="btn" onclick="app.close()" data-t>Abbrechen</button></div>
+  <div class="card">
+    <div id="files" class="small muted hide"></div>
+    <div id="text" class="pre hide"></div>
+  </div>
+  <div class="card" id="answerCard">
+    <b>✍️ <span data-t>Was soll ich antworten?</span></b>
+    <p class="small muted" style="margin:4px 0 0" data-t>Der Assistent fasst die Nachricht zusammen, erkennt Termine und schlägt Antworten in deinem Stil vor.</p>
+    <label class="f"><span data-t>Von (optional)</span><input id="sender" placeholder="z. B. Lisa" data-tp></label>
+    <label class="f"><span data-t>Wie willst du antworten? (optional)</span><input id="hint" placeholder="z. B. freundlich absagen" data-tp></label>
+    <button class="btn pri wide" id="aBtn" onclick="go('antwort')" data-t>Antwort vorschlagen</button>
+  </div>
+  <div class="card">
+    <b>💬 <span data-t>An den Flexano-Chat</span></b>
+    <p class="small muted" style="margin:4px 0 0" data-t>Für alles andere: „Fass das zusammen“, „Speicher das Foto“, „Trag den Termin ein“ …</p>
+    <label class="f"><span data-t>Dein Auftrag dazu (optional)</span><input id="note" placeholder="z. B. Fass das zusammen" data-tp></label>
+    <button class="btn wide" id="cBtn" onclick="go('chat')" data-t>An Flexano schicken</button>
+  </div>
+  <div id="m" class="msg hide"></div>
+</main>
+<script src="ui.js"></script>
+<script>
+window.EN_TEXT = {
+  "An Flexano": "To Flexano", "Abbrechen": "Cancel", "Was soll ich antworten?": "What should I reply?",
+  "Der Assistent fasst die Nachricht zusammen, erkennt Termine und schlägt Antworten in deinem Stil vor.": "The assistant summarizes the message, spots appointments and suggests replies in your style.",
+  "Von (optional)": "From (optional)", "Wie willst du antworten? (optional)": "How do you want to reply? (optional)", "Antwort vorschlagen": "Suggest a reply",
+  "An den Flexano-Chat": "To the Flexano chat", "Für alles andere: „Fass das zusammen“, „Speicher das Foto“, „Trag den Termin ein“ …": "For everything else: “Summarize this”, “Save the photo”, “Add the appointment” …",
+  "Dein Auftrag dazu (optional)": "Your task for it (optional)", "An Flexano schicken": "Send to Flexano", "z. B. Lisa": "e.g. Lisa",
+  "z. B. freundlich absagen": "e.g. decline politely", "z. B. Fass das zusammen": "e.g. Summarize this", "Datei(en)": "file(s)", "Schicke …": "Sending …",
+};
+const S = app ? JSON.parse(app.shareInfo()) : {};
+if (S.text) { $("text").textContent = S.text; $("text").classList.remove("hide"); }
+if ((S.files || []).length) { $("files").textContent = "📎 " + S.files.length + " " + t("Datei(en)") + ": " + S.files.join(", "); $("files").classList.remove("hide"); }
+if (!S.text) $("answerCard").classList.add("hide");
+$("sender").value = S.sender || "";
+function go(mode) {
+  const b = $(mode === "antwort" ? "aBtn" : "cBtn");
+  $("aBtn").disabled = $("cBtn").disabled = true;
+  b.innerHTML = `<span class="spin${mode === "antwort" ? "" : " dark"}"></span> ${t("Schicke …")}`;
+  msg("m", "", "");
+  app.sendShare(mode, $("sender").value.trim(), mode === "antwort" ? $("hint").value.trim() : $("note").value.trim());
+}
+window.onApp = (ev, d) => {
+  if (ev === "shareError") { $("aBtn").disabled = $("cBtn").disabled = false; $("aBtn").textContent = t("Antwort vorschlagen"); $("cBtn").textContent = t("An Flexano schicken"); msg("m", "err", d.msg); }
+};
+</script>
+</body></html>

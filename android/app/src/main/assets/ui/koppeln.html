@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flexano koppeln</title><link rel="stylesheet" href="app.css"></head>
+<body><main>
+  <div class="brand"><div class="logo"></div><b>Flexano</b></div>
+  <h1 data-t>Mit deinem PC verbinden</h1>
+  <p class="sub" data-t>Die App ist dein Zugang zu Flexano auf deinem PC – alles bleibt dort, das Handy zeigt es nur an.</p>
+  <div id="why" class="msg info hide"></div>
+  <div class="card">
+    <ol class="steps">
+      <li data-t>Am PC Flexano öffnen → <b>Einstellungen → Handy-App</b>.</li>
+      <li data-t>Auf <b>„Handy koppeln“</b> tippen – ein QR-Code erscheint.</li>
+      <li data-t>Hier auf „QR-Code scannen“ tippen und die Kamera draufhalten.</li>
+    </ol>
+    <button class="btn pri wide" id="scanBtn" onclick="scan()" style="margin-top:12px">📷 <span data-t>QR-Code scannen</span></button>
+    <div id="m" class="msg hide"></div>
+  </div>
+  <div class="card">
+    <b data-t>Kein QR-Code möglich?</b>
+    <p class="small muted" data-t>Am PC unter dem QR-Code auf „Link kopieren“ tippen, den Link aufs Handy schicken und hier einfügen.</p>
+    <input id="link" placeholder="flexano://koppeln?…" data-tp autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn wide" style="margin-top:10px" onclick="pasteLink()" data-t>Mit Link verbinden</button>
+  </div>
+  <p class="small muted" data-t>Im selben WLAN verbindet sich die App direkt und verschlüsselt mit deinem PC. Unterwegs geht es über den Tunnel – den schaltest du am PC unter Fernzugriff ein.</p>
+</main>
+<script src="ui.js"></script>
+<script>
+window.EN_TEXT = {
+  "Mit deinem PC verbinden": "Connect to your PC",
+  "Die App ist dein Zugang zu Flexano auf deinem PC – alles bleibt dort, das Handy zeigt es nur an.": "The app is your access to Flexano on your PC – everything stays there, the phone only shows it.",
+  "Am PC Flexano öffnen → <b>Einstellungen → Handy-App</b>.": "Open Flexano on your PC → <b>Settings → Phone app</b>.",
+  "Auf <b>„Handy koppeln“</b> tippen – ein QR-Code erscheint.": "Tap <b>“Pair phone”</b> – a QR code appears.",
+  "Hier auf „QR-Code scannen“ tippen und die Kamera draufhalten.": "Tap “Scan QR code” here and point the camera at it.",
+  "QR-Code scannen": "Scan QR code",
+  "Kein QR-Code möglich?": "Can't scan a QR code?",
+  "Am PC unter dem QR-Code auf „Link kopieren“ tippen, den Link aufs Handy schicken und hier einfügen.": "On the PC tap “Copy link” below the QR code, send the link to your phone and paste it here.",
+  "Mit Link verbinden": "Connect with link",
+  "Im selben WLAN verbindet sich die App direkt und verschlüsselt mit deinem PC. Unterwegs geht es über den Tunnel – den schaltest du am PC unter Fernzugriff ein.": "On the same Wi-Fi the app connects directly and encrypted to your PC. On the go it uses the tunnel – turn it on on the PC under Remote access.",
+  "Verbinde mit deinem PC …": "Connecting to your PC …",
+  "Verbunden mit": "Connected to",
+  "Du wurdest abgemeldet (z. B. neues Fernzugriff-Passwort oder am PC entfernt). Bitte neu koppeln.": "You were signed out (e.g. new remote password or removed on the PC). Please pair again.",
+};
+function busy(on, text) { const b = $("scanBtn"); b.disabled = on; b.innerHTML = on ? `<span class="spin"></span> ${esc(text || t("Verbinde mit deinem PC …"))}` : `📷 <span>${t("QR-Code scannen")}</span>`; }
+function scan() { msg("m", "", ""); app && app.scan(); }
+function pasteLink() { const v = $("link").value.trim(); if (v) { msg("m", "", ""); app && app.pairText(v); } }
+window.onApp = (ev, d) => {
+  if (ev === "busy") busy(true, d.msg && t(d.msg));
+  if (ev === "pairError") { busy(false); msg("m", "err", d.msg); }
+  if (ev === "paired") { busy(false); msg("m", "ok", "✓ " + t("Verbunden mit") + " " + d.name); }
+};
+if (new URLSearchParams(location.search).get("grund") === "abgemeldet") { $("why").textContent = t("Du wurdest abgemeldet (z. B. neues Fernzugriff-Passwort oder am PC entfernt). Bitte neu koppeln."); $("why").classList.remove("hide"); }
+</script>
+</body></html>

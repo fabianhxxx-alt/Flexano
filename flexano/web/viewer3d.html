@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-Ansicht</title>
+<style>
+  :root { --bg: #f4f5fb; --fg: #1d2033; --muted: #6b7090; --card: #ffffffee; --line: #dfe2ef; --acc: #5b5bf0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12131c; --fg: #e8e9f3; --muted: #9a9cb8; --card: #1c1e2be6; --line: #2c2f42; } }
+  :root[data-theme="dark"] { --bg: #12131c; --fg: #e8e9f3; --muted: #9a9cb8; --card: #1c1e2be6; --line: #2c2f42; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #c { position: absolute; inset: 0; }
+  .bar { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+  .bar button { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; cursor: pointer; font: inherit; backdrop-filter: blur(6px); }
+  .bar button.on { border-color: var(--acc); color: var(--acc); font-weight: 600; }
+  .info { position: absolute; left: 10px; bottom: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: var(--muted); z-index: 2; backdrop-filter: blur(6px); }
+  .info b { color: var(--fg); }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 15px; text-align: center; padding: 20px; }
+</style>
+<script type="importmap">{"imports": {"three": "/web/vendor/three/three.module.js", "three/addons/": "/web/vendor/three/addons/"}}</script>
+</head>
+<body>
+<div id="c"></div>
+<div id="msg">3D-Modell wird geladen …</div>
+<div class="bar">
+  <button id="bRot" title="Automatisch drehen">⟳ Drehen</button>
+  <button id="bWire" title="Drahtgitter">▦ Gitter</button>
+  <button id="bGrid" class="on" title="Boden-Raster">▤ Boden</button>
+  <button id="bFit" title="Ganz zeigen">⤢ Einpassen</button>
+  <button id="bTop" title="Von oben">⬇ Oben</button>
+  <button id="bFront" title="Von vorne">◉ Vorne</button>
+  <button id="bShot" title="Bild speichern">📷 Foto</button>
+</div>
+<div class="info" id="info"></div>
+<script>
+// Übersetzung: gleiche Logik wie translateStatic() in app.js (deutscher Text = Schlüssel).
+var I18N = {}, LANG = (navigator.language || "de").slice(0, 2).toLowerCase();
+function t(s, kw) { var r = I18N[s] || s; if (kw) r = r.replace(/\{(\w+)\}/g, function (m, k) { return k in kw ? kw[k] : m; }); return r; }
+window.i18nReady = LANG === "de" ? Promise.resolve() : fetch("/api/i18n/" + encodeURIComponent(LANG)).then(function (r) { return r.json(); }).then(function (d) {
+  I18N = d.table || {};
+  var skip = "script,style,textarea,pre,code,[data-no-i18n],[contenteditable]";
+  var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.parentElement && n.parentElement.closest(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+  for (var n = tw.nextNode(); n; n = tw.nextNode()) { var raw = n.nodeValue, k = raw.trim(); if (k && I18N[k]) n.nodeValue = raw.replace(k, I18N[k]); }
+  document.querySelectorAll("[title],[placeholder],[aria-label],[data-tip]").forEach(function (el) {
+    if (el.closest(skip)) return;
+    ["title", "placeholder", "aria-label", "data-tip"].forEach(function (a) { var v = el.getAttribute(a); if (v && I18N[v.trim()]) el.setAttribute(a, I18N[v.trim()]); });
+  });
+  document.documentElement.lang = LANG;
+}).catch(function () {});
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const qs = new URLSearchParams(location.search);
+const src = qs.get("src"), ext = (qs.get("ext") || src.split("?")[0].split(".").pop()).toLowerCase();
+if (qs.get("theme")) document.documentElement.dataset.theme = qs.get("theme");
+const dark = () => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() === "#12131c";
+
+const box = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(45, 1, 0.001, 100000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8888aa, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 5, 4); scene.add(sun);
+let grid = null, model = null, mixer = null, wire = false;
+const clock = new THREE.Clock();
+
+function resize() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+const neutral = () => new THREE.MeshStandardMaterial({ color: 0x8f93c9, metalness: 0.15, roughness: 0.55, side: THREE.DoubleSide });
+
+async function load() {
+  const mods = {
+    glb: ["GLTFLoader", "GLTFLoader"], gltf: ["GLTFLoader", "GLTFLoader"], obj: ["OBJLoader", "OBJLoader"], stl: ["STLLoader", "STLLoader"],
+    ply: ["PLYLoader", "PLYLoader"], fbx: ["FBXLoader", "FBXLoader"], "3mf": ["3MFLoader", "ThreeMFLoader"], dae: ["ColladaLoader", "ColladaLoader"],
+  }[ext];
+  if (!mods) throw new Error(t("Format .{ext} wird nicht unterstützt", { ext: ext }));
+  const L = (await import(`three/addons/loaders/${mods[0]}.js`))[mods[1]];
+  const res = await new L().loadAsync(src);
+  if (ext === "stl" || ext === "ply") {
+    res.computeVertexNormals?.();
+    const mat = res.hasAttribute?.("color") ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }) : neutral();
+    const mesh = new THREE.Mesh(res, mat);
+    if (qs.get("up") !== "y") mesh.rotation.x = -Math.PI / 2;  // CAD/3D-Druck: Z zeigt nach oben
+    const g = new THREE.Group(); g.add(mesh); return { obj: g };
+  }
+  if (ext === "glb" || ext === "gltf") return { obj: res.scene, anims: res.animations };
+  if (ext === "dae") return { obj: res.scene, anims: res.animations || [] };
+  if (ext === "fbx") return { obj: res, anims: res.animations };
+  if (ext === "3mf") { if (qs.get("up") !== "y") res.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(res); return { obj: g }; }
+  if (ext === "obj") res.traverse((m) => { if (m.isMesh && (!m.material || m.material.type === "MeshPhongMaterial" && !m.material.map)) m.material = neutral(); });
+  return { obj: res };
+}
+
+function frameAll(dir = new THREE.Vector3(1, 0.7, 1.2)) {
+  const b = new THREE.Box3().setFromObject(model), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+  const r = Math.max(size.x, size.y, size.z) || 1;
+  camera.position.copy(c).add(dir.normalize().multiplyScalar(r * 1.9));
+  camera.near = r / 1000; camera.far = r * 1000; camera.updateProjectionMatrix();
+  controls.target.copy(c); controls.update();
+}
+
+try {
+  const { obj, anims } = await load();
+  model = obj; scene.add(model);
+  // Auf den Boden stellen
+  const b = new THREE.Box3().setFromObject(model), size = b.getSize(new THREE.Vector3());
+  model.position.y -= b.min.y;
+  const r = Math.max(size.x, size.y, size.z) || 1;
+  grid = new THREE.GridHelper(r * 3, 20, 0x8888aa, 0x8888aa); grid.material.opacity = 0.25; grid.material.transparent = true; scene.add(grid);
+  if (anims && anims.length) { mixer = new THREE.AnimationMixer(model); anims.forEach((a) => mixer.clipAction(a).play()); }
+  let tris = 0, meshes = 0;
+  model.traverse((m) => { if (m.isMesh) { meshes++; const g = m.geometry; tris += g.index ? g.index.count / 3 : (g.attributes.position?.count || 0) / 3; } });
+  const f = (n) => n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2);
+  await window.i18nReady;
+  document.getElementById("info").innerHTML = `<b>${ext.toUpperCase()}</b> · ` + t("Maße (B × T × H) {b} × {t} × {h} · {n} Dreiecke · {m} Teil(e)", { b: f(size.x), t: f(size.z), h: f(size.y), n: Math.round(tris).toLocaleString(LANG), m: meshes }) +
+    (anims?.length ? " · " + t("{n} Animation(en)", { n: anims.length }) : "") + "<br>" + t("Ziehen = drehen · Rad = zoomen · Rechts ziehen = verschieben");
+  document.getElementById("msg").remove();
+  frameAll();
+} catch (e) {
+  await window.i18nReady;
+  document.getElementById("msg").textContent = "⚠️ " + t("Konnte das 3D-Modell nicht laden:") + " " + e.message;
+}
+
+const tog = (id, fn) => { const b = document.getElementById(id); b.onclick = () => b.classList.toggle("on", fn()); };
+tog("bRot", () => (controls.autoRotate = !controls.autoRotate));
+tog("bWire", () => { wire = !wire; model?.traverse((m) => m.isMesh && [].concat(m.material).forEach((x) => (x.wireframe = wire))); return wire; });
+tog("bGrid", () => { if (grid) grid.visible = !grid.visible; return grid?.visible; });
+document.getElementById("bFit").onclick = () => model && frameAll();
+document.getElementById("bTop").onclick = () => model && frameAll(new THREE.Vector3(0.0001, 1, 0.0001));
+document.getElementById("bFront").onclick = () => model && frameAll(new THREE.Vector3(0, 0.15, 1));
+document.getElementById("bShot").onclick = () => { const a = document.createElement("a"); a.download = "3d-ansicht.png"; a.href = renderer.domElement.toDataURL("image/png"); a.click(); };
+
+renderer.setAnimationLoop(() => { if (mixer) mixer.update(clock.getDelta()); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

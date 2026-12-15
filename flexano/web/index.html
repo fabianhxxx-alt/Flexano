@@ -1,0 +1,1873 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flexano</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/web/brand/flexano-192.png">
+<meta name="theme-color" content="#1f2a33">
+<style>
+:root{
+  --bg:#0b0d12;--bg2:#10131a;--panel:#141822;--panel2:#1a1f2c;--line:#252b3a;--line2:#313a4f;--text:#e8eaf0;--muted:#8a92a8;
+  --accent:#7c9cff;--accent2:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--free:#34d399;--prem:#f0abfc;
+  --r:14px;--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;--mono:ui-monospace,"JetBrains Mono","Fira Code",monospace;
+  --shadow:0 10px 30px #0006;--grad:linear-gradient(135deg,var(--accent),var(--accent2));
+}
+:root[data-theme="light"]{--bg:#f4f5f9;--bg2:#eceef4;--panel:#ffffff;--panel2:#f2f4f9;--line:#e1e5ee;--line2:#cfd5e2;--text:#171a23;--muted:#5f6679;--accent:#4f6ef7;--accent2:#7c3aed;--shadow:0 10px 30px #1a1f3a14}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]):not([data-theme="light"]){--bg:#f4f5f9;--bg2:#eceef4;--panel:#ffffff;--panel2:#f2f4f9;--line:#e1e5ee;--line2:#cfd5e2;--text:#171a23;--muted:#5f6679;--accent:#4f6ef7;--accent2:#7c3aed;--shadow:0 10px 30px #1a1f3a14}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+.app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+nav{background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:1px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 12px;font-weight:700;font-size:18px;letter-spacing:-.2px}
+.logo{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+.search-btn{display:flex;align-items:center;gap:8px;margin:0 4px 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-size:13px}
+.search-btn{white-space:nowrap}
+.search-btn kbd{white-space:nowrap;margin-left:auto;font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 12px 4px;opacity:.8}
+nav button.nb{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;color:var(--muted);display:flex;gap:10px;align-items:center;font-size:13.5px}
+nav button.nb:hover{background:var(--panel);color:var(--text)}
+nav button.nb.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+nav button.nb .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:0 6px;font-weight:700}
+nav .grow{flex:1}
+nav .mini{font-size:12px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line);margin-top:8px}
+main{overflow:auto;position:relative}
+.page{display:none;padding:26px 30px 60px;max-width:1180px}
+.page.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.3px}
+h2{font-size:15.5px;margin:24px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:820px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card.hl{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ghi{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.ghi:last-child{border:0}.ghi .t{flex:1;min-width:0}.ghi .t a{font-weight:600}.ghi .ai{display:flex;gap:4px;flex-wrap:wrap}.ghbadge{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-left:4px}.ghbadge.gruen{color:#15803d;border-color:#22c55e66}.ghbadge.rot{color:#b91c1c;border-color:#ef444466}.ghbadge.laeuft{color:#a16207;border-color:#eab30866}#ghBody pre{max-height:60vh;overflow:auto;background:var(--panel2);padding:12px;border-radius:10px;font-size:12.5px}
+#accPill.warn{color:#c2410c;border-color:color-mix(in srgb,#ea580c 55%,transparent);background:color-mix(in srgb,#ea580c 10%,transparent)}
+#accPop .opt.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#plusPop,#accPop{max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain}
+.modechip{display:inline-flex;align-items:center;gap:6px;margin:0 6px 4px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);font-size:13px;width:max-content}.modechip button{border:0;background:none;cursor:pointer;color:inherit;padding:0 2px}
+.tvpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}.tvpad .btn{height:52px;font-size:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:var(--mono);font-size:12.5px}
+input:not([type]),input[type=text],input[type=password],input[type=number],input[type=time],select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px;font-family:var(--mono);font-size:13px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--grad);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+.quickask{display:flex;gap:8px;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;align-items:center}
+.quickask input{border:none!important;background:none!important;padding:8px 0!important;font-size:15px}
+.quickask:focus-within{border-color:var(--accent)}
+.btn.icon{padding:7px 9px}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.badge.free{color:var(--free);border-color:color-mix(in srgb,var(--free) 40%,transparent)}
+.badge.prem{color:var(--prem);border-color:color-mix(in srgb,var(--prem) 40%,transparent)}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.badge.warn{color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--line2)}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad)}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-weight:600;margin-bottom:4px;font-size:13px}
+label.f>small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+.switch{position:relative;width:40px;height:22px;flex:none;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:var(--line2);border-radius:99px;cursor:pointer;transition:.2s}
+.switch i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i:before{transform:translateX(18px)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat .k{color:var(--muted);font-size:12px}.stat .v{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.bar{height:6px;background:var(--panel2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grad)}
+.hero{background:radial-gradient(1200px 300px at 0% 0%,color-mix(in srgb,var(--accent) 18%,transparent),transparent),var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-bottom:16px}
+.hero h1{font-size:26px}
+.list{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.list>div{padding:6px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);font-size:12.5px}
+table.t{width:100%;border-collapse:collapse}
+table.t td,table.t th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--muted);font-weight:600;font-size:12px}
+/* Chat */
+#p-chat.on{display:grid;grid-template-columns:260px 1fr;max-width:none;padding:0;height:100vh}
+.sessions{border-right:1px solid var(--line);overflow:auto;padding:12px;background:var(--bg2)}
+.sessions .s{padding:8px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:13px}
+.sessions .s:hover,.sessions .s.on{background:var(--panel)}
+.sessions .s .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.sessions .s .x{opacity:0;color:var(--muted);cursor:pointer}
+.sessions .s:hover .x{opacity:1}
+.chat{display:flex;flex-direction:column;height:100vh;min-width:0;position:relative}
+.chatbar{display:flex;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--bg)}
+.regler{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 14px}
+.regler input{width:130px;accent-color:var(--accent)}
+.regler b{min-width:150px;font-size:12.5px}
+.msgs{flex:1;overflow:auto;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:880px;width:100%;margin:0 auto;display:flex;gap:12px}
+.msg .av{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;background:var(--panel2)}
+.msg.a .av{background:var(--grad);color:#fff}
+.msg .body{flex:1;min-width:0}
+.msg.u{flex-direction:row-reverse}.msg.u .body{display:flex;flex-direction:column;align-items:flex-end}
+.msg.u .bubble{background:color-mix(in srgb,var(--accent) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:14px 14px 4px 14px;padding:10px 14px;display:inline-block;white-space:pre-wrap;max-width:90%}
+.msg .mdl{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:5px;cursor:default}.msg .mdl:empty{display:none}.msg .mdl.live{color:var(--accent)}
+.msg .acts{display:flex;gap:4px;margin-top:4px;opacity:0;transition:.15s}.msg:hover .acts{opacity:1}
+.msg .acts button{all:unset;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 6px;border-radius:6px}.msg .acts button:hover{background:var(--panel2);color:var(--text)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.thumbs img{height:70px;border-radius:8px;border:1px solid var(--line)}
+.md p{margin:.45em 0}.md pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto}
+.md code{font-family:var(--mono);font-size:12.5px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+.md pre code{background:none;padding:0}
+.md h3{font-size:15px;margin:.9em 0 .3em}
+.md ul,.md ol{padding-left:22px;margin:.3em 0}
+.md table{border-collapse:collapse;margin:.5em 0}.md td{border:1px solid var(--line);padding:4px 9px}
+.md img,.genimg{max-width:min(460px,100%);border-radius:12px;border:1px solid var(--line);margin:6px 0;display:block}
+details.trace{margin:4px 0 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:12.5px}
+details.trace summary{cursor:pointer;padding:7px 12px;color:var(--muted);list-style:none;display:flex;gap:8px;align-items:center}
+details.trace summary::-webkit-details-marker{display:none}
+details.trace .ev{padding:4px 12px;border-top:1px dashed var(--line);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+.ev .k{font-weight:600}
+.ev.tool .k{color:var(--accent)}.ev.ok .k{color:var(--ok)}.ev.bad .k{color:var(--bad)}.ev.warn .k{color:var(--warn)}.ev.learn .k{color:var(--accent2)}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.approval{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--panel));border-radius:12px;padding:10px 12px;margin:6px 0}
+.approval pre{white-space:pre-wrap;margin:6px 0;font-family:var(--mono);font-size:12px;max-height:200px;overflow:auto}
+.composer{padding:12px 18px 18px}
+.composer .box{position:relative}
+@media (max-width:700px){
+  main .row[style*="nowrap"]{flex-wrap:wrap!important}
+  main .row[style*="nowrap"]>input{min-width:0;flex-basis:100%}
+  table.t{display:block;overflow-x:auto;max-width:100%}
+  .treebox{flex:1 1 100%!important;max-width:100%;min-width:0!important}
+  .treebox+*,.treebox~*{flex:1 1 100%!important;max-width:100%}
+  .treebox{min-height:380px}
+}
+/* Überschriften in zentrierten Bereichen immer mittig (h2 ist sonst eine Flex-Zeile und klebt links) */
+.empty h2,.callcard h2,.wiz [style*="text-align:center"] h1,.wiz [style*="text-align:center"] h2,[style*="text-align:center"]>h2,[style*="text-align: center"]>h2{justify-content:center;text-align:center}
+.cmdpop{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);max-height:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg,var(--shadow));padding:6px;z-index:40}
+.cmdpop .ci{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:calc(var(--r) - 6px);cursor:pointer}
+.cmdpop .ci.sel,.cmdpop .ci:hover{background:var(--panel2)}.cmdpop .ci .av{width:34px;height:34px;border-radius:50%;flex:0 0 auto}
+.cmdpop .ci b{display:block;font-size:14.5px}.cmdpop .ci span{font-size:12.5px;color:var(--muted)}.cmdpop .hd{font-size:11px;color:var(--muted);font-weight:700;padding:4px 10px 6px;text-transform:uppercase;letter-spacing:.05em}
+.composer .box{max-width:880px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow)}
+.composer .box:focus-within{border-color:var(--accent)}
+.composer textarea{border:none;background:none;min-height:24px;max-height:240px;font-family:var(--font);font-size:14.5px;resize:none;padding:6px 8px}
+.composer .tools{display:flex;gap:6px;align-items:center}
+.composer .tools .btn{border-radius:10px}
+.attach{display:flex;gap:6px;flex-wrap:wrap;padding:0 6px 4px}.attach span{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px}
+.attach img{height:46px;border-radius:7px}
+.incog{display:none;text-align:center;font-size:12px;color:var(--accent2);padding:4px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:620px}
+.empty .logo{width:58px;height:58px;border-radius:18px;margin:0 auto 12px;font-size:26px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;background:var(--panel);font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.drop{position:absolute;inset:0;background:color-mix(in srgb,var(--accent) 12%,transparent);border:2px dashed var(--accent);display:none;place-items:center;font-size:18px;z-index:5;border-radius:12px}
+/* Regler */
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lv{border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--panel);transition:.15s}
+.lv:hover{border-color:var(--line2)}
+.lv.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.lv b{display:block;font-size:22px}
+.modelrole{display:flex;flex-direction:column;gap:6px}
+.mref{display:flex;gap:6px;align-items:center}
+.mref code{flex:1;background:var(--panel2);padding:6px 9px;border-radius:7px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Team-Stammbaum */
+.teamwrap{display:flex;gap:14px;align-items:flex-start}
+.treebox{flex:1;min-width:0;min-height:520px;max-height:calc(100vh - 230px);overflow:auto;border:1px solid var(--line);border-radius:16px;background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px,var(--bg2);padding:24px}
+.teamedit{width:370px;flex:none;max-height:calc(100vh - 230px);overflow:auto;margin:0}
+.tnode{position:absolute;width:200px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;box-shadow:0 4px 14px #0002;transition:border-color .15s,box-shadow .3s,transform .15s;user-select:none}
+.tnode:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tnode.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tnode.drop{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)}
+.tnode.root{background:var(--grad);color:#fff;border:none}
+.tnode.root .muted{color:#ffffffcc}
+.tnode .ti{font-size:22px;line-height:1}.tnode .tn{font-weight:700;font-size:13.5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnode .tr{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnode .tm{font-size:10.5px;margin-top:6px;font-family:var(--mono);background:var(--panel2);border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnode.root .tm{background:#ffffff26}
+.tnode.root .tr{color:#ffffffd9}
+.tnode.root .tadd{background:#ffffff33;color:#fff}
+.tnode .tadd{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);display:grid;place-items:center;font-size:14px;color:var(--muted);opacity:0;transition:.15s}
+.tnode:hover .tadd{opacity:1}.tnode .tadd:hover{color:var(--accent);border-color:var(--accent)}
+.tnode .tstat{position:absolute;top:8px;right:10px;font-size:10.5px;color:var(--muted)}
+.tnode.live{animation:glow 1.2s ease-in-out infinite;border-color:var(--ok)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--ok) 0%,transparent),0 0 22px color-mix(in srgb,var(--ok) 55%,transparent)}}
+.tlink{fill:none;stroke:var(--line2);stroke-width:2}
+.tlink.live{stroke:var(--ok);stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+.diff{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.diff .tag{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.tag.neu{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.tag.ändern{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}.tag.weg{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+@media (max-width:900px){.teamwrap{flex-direction:column}.teamedit{width:100%}}
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:200px}
+.col h3{margin:2px 4px 10px;font-size:13px;color:var(--muted)}
+.todo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.todo .row{margin-top:6px}
+/* Palette, Toasts, Login */
+.palette{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:80}
+.palette .box{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.palette input{border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:14px 16px!important;font-size:15px;background:transparent!important}
+.palette .items{max-height:50vh;overflow:auto;padding:6px}
+.palette .it{padding:9px 12px;border-radius:9px;cursor:pointer;display:flex;gap:10px}
+.palette .it.sel,.palette .it:hover{background:var(--panel2)}
+.toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:90}
+.toast div{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:12px;padding:10px 14px;max-width:380px;box-shadow:var(--shadow);animation:fade .2s}
+.login{position:fixed;inset:0;display:none;place-items:center;background:var(--bg);z-index:100}
+.hide{display:none!important}
+.menu-btn{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  nav{position:fixed;inset:0 30% 0 0;z-index:60;transform:translateX(-102%);transition:.2s;box-shadow:var(--shadow)}
+  nav.open{transform:none}
+  .menu-btn{display:inline-flex}
+  #p-chat.on{grid-template-columns:1fr}.sessions{display:none}
+  .levels,.grid4,.kanban,.grid2{grid-template-columns:1fr 1fr}.page{padding:16px}.regler b{min-width:0}.regler input{width:90px}
+}
+@media (max-width:560px){.levels,.grid4,.kanban,.grid2{grid-template-columns:1fr}nav{inset:0 12% 0 0}}
+
+/* Browser */
+.bwbar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.bwbar input{flex:1}
+.bwtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bwtab{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:4px 10px;font-size:12px;cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwtab.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.bwscreen{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2);aspect-ratio:1280/800;max-height:calc(100vh - 260px);margin:0 auto;outline:none}
+.bwscreen:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.bwscreen img{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
+.bwempty{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+.bwmini{margin:6px 0;max-width:420px;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative}
+.bwmini img{width:100%;display:block}
+.bwmini span{position:absolute;left:8px;top:8px;background:#000a;color:#fff;font-size:11px;border-radius:8px;padding:2px 8px}
+/* Anzeige */
+.showwrap{display:flex;gap:14px;align-items:flex-start}
+.showlist{width:260px;flex-shrink:0;max-height:calc(100vh - 230px);overflow:auto;display:flex;flex-direction:column;gap:6px}
+.showitem{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;cursor:pointer;font-size:13px}
+.showitem.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.showitem .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.showmain{flex:1;min-width:0;min-height:420px}
+.showbody{margin-top:10px}
+.showbody img,.showbody video{max-width:100%;max-height:calc(100vh - 300px);border-radius:10px;display:block;margin:0 auto}
+.showbody iframe{width:100%;height:calc(100vh - 300px);min-height:420px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.showbody iframe.v3d{background:transparent}
+.showbody pre{max-height:calc(100vh - 300px);overflow:auto}
+.showbody table{font-size:13px}
+.showcard{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 12px;margin:6px 6px 0 0;cursor:pointer}
+.showcard img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.fold{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.fold div{border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold div:hover{border-color:var(--accent)}
+/* Rückfragen */
+.question{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:12px;padding:10px 12px;margin:6px 0}
+.question .opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#qDock{position:fixed;right:18px;top:18px;width:min(420px,calc(100vw - 36px));z-index:60;display:flex;flex-direction:column;gap:8px}
+#qDock .question{box-shadow:var(--shadow);background:var(--panel)}
+@media (max-width:800px){.showwrap{flex-direction:column}.showlist{width:100%;max-height:200px}}
+/* ================================================================== Flexano Design 2 */
+:root{
+  --r:18px;--r-sm:calc(var(--r)*.62);--r-lg:calc(var(--r)*1.35);--r-pill:999px;--fs:14px;--d:1;
+  --accent:#1fb3cf;--accent2:#2f6f95;--grad:linear-gradient(135deg,var(--accent),var(--accent2));
+  --acc-soft:color-mix(in srgb,var(--accent) 12%,transparent);--acc-line:color-mix(in srgb,var(--accent) 35%,var(--line));
+  --bg:#0a0b10;--bg2:#0f1117;--panel:#14161f;--panel2:#1a1d28;--panel3:#20242f;--line:#232736;--line2:#2f3445;--text:#eceef5;--muted:#8b91a7;
+  --shadow-sm:0 1px 2px #0005;--shadow:0 8px 24px -6px #0007,0 2px 6px #0004;--shadow-lg:0 24px 60px -12px #000a;
+  --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--free:#22c55e;--prem:#e879f9;
+}
+:root[data-theme="light"]{--bg:#f3f4f8;--bg2:#eceef4;--panel:#ffffff;--panel2:#f5f6fa;--panel3:#eef0f6;--line:#e3e6ef;--line2:#d3d8e4;--text:#141623;--muted:#646b80;
+  --shadow-sm:0 1px 2px #1a1f3a10;--shadow:0 10px 30px -10px #1a1f3a24,0 2px 6px #1a1f3a0d;--shadow-lg:0 30px 70px -20px #1a1f3a40}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]):not([data-theme="light"]){--bg:#f3f4f8;--bg2:#eceef4;--panel:#ffffff;--panel2:#f5f6fa;--panel3:#eef0f6;--line:#e3e6ef;--line2:#d3d8e4;--text:#141623;--muted:#646b80;
+  --shadow-sm:0 1px 2px #1a1f3a10;--shadow:0 10px 30px -10px #1a1f3a24,0 2px 6px #1a1f3a0d;--shadow-lg:0 30px 70px -20px #1a1f3a40}}
+html,body{font-size:var(--fs);background:var(--bg)}
+body{background:radial-gradient(1200px 600px at 85% -10%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--accent2) 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.ic.sm{width:15px;height:15px;vertical-align:-2px}.ic.lg{width:22px;height:22px}
+[data-anim="off"] *{animation:none!important;transition:none!important}
+
+/* ---------- Seitenleiste */
+.app{grid-template-columns:262px 1fr}
+.app.compact{grid-template-columns:76px 1fr}
+nav{background:color-mix(in srgb,var(--panel) 70%,transparent);border-right:1px solid var(--line);padding:16px 12px;gap:2px}
+[data-glass="on"] nav{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.brand{padding:2px 6px 14px;gap:12px;font-size:17px}
+.brand .logo{width:36px;height:36px;border-radius:calc(var(--r)*.62);font-size:0;box-shadow:0 6px 18px -4px color-mix(in srgb,var(--accent) 60%,transparent)}
+.brand .logo svg{width:20px;height:20px;stroke:#fff;stroke-width:2.6}
+.brand .sub2{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.brand .collapse{margin-left:auto;all:unset;cursor:pointer;color:var(--muted);padding:6px;border-radius:var(--r-sm)}
+.brand .collapse:hover{background:var(--panel2);color:var(--text)}
+.newbtn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 2px 10px;padding:10px 12px;border-radius:var(--r-sm);border:0;background:var(--grad);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 8px 20px -8px color-mix(in srgb,var(--accent) 70%,transparent);transition:.15s}
+.newbtn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.search-btn{margin:0 2px 8px;border-radius:var(--r-sm);padding:9px 12px;background:var(--panel2)}
+nav .grp{display:flex;align-items:center;gap:6px;padding:14px 10px 6px;font-size:10.5px;font-weight:700;letter-spacing:.09em;cursor:pointer;user-select:none}
+nav .grp .ic{width:13px;height:13px;margin-left:auto;transition:transform .2s;opacity:.6}
+nav .grp.closed .ic{transform:rotate(-90deg)}
+nav .grpbox{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+nav .grp.closed + .grpbox{display:none}
+nav button.nb{padding:8px 10px;border-radius:var(--r-sm);gap:11px;font-size:13.5px;font-weight:500;transition:background .12s,color .12s}
+nav button.nb .nic{width:28px;height:28px;border-radius:calc(var(--r-sm)*.8);display:grid;place-items:center;background:var(--panel2);color:var(--muted);flex-shrink:0;transition:.15s}
+nav button.nb .nic .ic{width:16px;height:16px}
+nav button.nb:hover{background:var(--panel2)}
+nav button.nb:hover .nic{color:var(--text)}
+nav button.nb.on{background:var(--acc-soft);color:var(--text);box-shadow:none;font-weight:650}
+nav button.nb.on .nic{background:var(--grad);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+nav button.nb .cnt{border-radius:var(--r-pill);padding:1px 7px}
+.app.compact nav .lbl,.app.compact nav .grp span,.app.compact nav .search-btn span,.app.compact nav .search-btn kbd,.app.compact .brand .bt,.app.compact nav .mini,.app.compact nav .newbtn span{display:none}
+.app.compact nav button.nb{justify-content:center;padding:6px}
+.app.compact nav .grp{justify-content:center;padding:10px 0 4px}.app.compact nav .grp .ic{margin:0}
+.app.compact .brand{flex-direction:column;gap:8px}.app.compact .brand .collapse{margin:0}
+.app.compact .newbtn,.app.compact .search-btn{justify-content:center;padding:9px}
+nav .mini{border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-sm);margin:10px 2px 0;padding:10px 12px}
+
+/* ---------- Seitenkopf */
+.page{padding:calc(28px*var(--d)) calc(34px*var(--d)) 70px;max-width:1240px}
+.pghead{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.pgic{width:48px;height:48px;border-radius:var(--r-sm);background:var(--grad);display:grid;place-items:center;color:#fff;flex-shrink:0;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--accent) 80%,transparent)}
+.pgic .ic{width:24px;height:24px;stroke-width:2}
+.pghead h1{margin:0;font-size:24px;font-weight:750;letter-spacing:-.4px}
+.pghead .sub{margin:2px 0 0;font-size:13.5px;max-width:860px}
+h2{font-size:15px;font-weight:700;margin:28px 0 12px;display:flex;align-items:center;gap:8px;letter-spacing:-.1px}
+
+/* ---------- Karten & Flächen */
+.card{border-radius:var(--r);padding:calc(18px*var(--d));box-shadow:var(--shadow-sm);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shadow)}
+.card.hl{border-color:var(--acc-line);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 5%,var(--panel)),var(--panel))}
+.grid{gap:calc(14px*var(--d))}.grid2{gap:calc(14px*var(--d))}.grid4{gap:calc(12px*var(--d))}
+.stat{border-radius:var(--r)!important;box-shadow:var(--shadow-sm)}
+.hero{border-radius:var(--r-lg)!important}
+.badge{border-radius:var(--r-pill)!important;padding:2px 9px!important;font-weight:600}
+.list>div{border-radius:var(--r-sm)}
+table.t{border-collapse:separate;border-spacing:0;width:100%}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650;background:var(--panel2)}
+table.t th:first-child{border-top-left-radius:var(--r-sm)}table.t th:last-child{border-top-right-radius:var(--r-sm)}
+table.t tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
+
+/* ---------- Knöpfe & Eingaben */
+.btn{border-radius:var(--r-sm);padding:8px 14px;font-weight:550;display:inline-flex;align-items:center;gap:7px;justify-content:center;background:var(--panel2);box-shadow:var(--shadow-sm)}
+.btn:hover{border-color:var(--acc-line);background:var(--panel3)}
+.btn.pri{box-shadow:0 8px 18px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.btn.pri:hover{transform:translateY(-1px);background:var(--grad);border-color:transparent;color:#fff;filter:brightness(1.07)}
+.btn.on:hover{background:var(--acc-soft);color:var(--accent)}
+.btn:disabled{opacity:.55;filter:grayscale(.35)}
+.btn:disabled:hover{transform:none;filter:grayscale(.35)}
+.btn.busy,.btn.busy:disabled{opacity:1;filter:none;cursor:progress;background:var(--grad);color:#fff}
+.btn.busy .spin{border-color:#ffffff66;border-top-color:#fff}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:calc(var(--r-sm)*.85)}
+.btn.icon{width:38px;height:38px;padding:0;border-radius:var(--r-sm)}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--accent)}
+input:not([type]),input[type=text],input[type=password],input[type=number],input[type=time],input[type=search],select,textarea{border-radius:var(--r-sm);padding:9px 12px;background:var(--panel2)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--acc-soft)}
+.chip{border-radius:var(--r-pill)!important}
+
+/* ---------- Segment-Schalter & Pillen */
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 13px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center;transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow-sm)}
+.seg button.on .ic{color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-pill);padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);position:relative}
+.pill.on{background:var(--acc-soft);border-color:var(--accent);color:var(--accent)}
+.pill:hover{border-color:var(--acc-line)}
+.pill .ic{width:15px;height:15px;color:var(--accent)}
+.pop{position:absolute;bottom:calc(100% + 8px);left:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:6px;min-width:250px;z-index:30;display:none}
+.pop.up-right{left:auto;right:0}
+.pop.open{display:block;animation:fade .14s ease}
+.pop .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:var(--r-sm);cursor:pointer}
+.pop .opt:hover{background:var(--panel2)}
+.pop .opt.on{background:var(--acc-soft)}
+.pop .opt .ic{margin-top:2px;color:var(--accent)}
+.pop .opt b{display:block;font-size:13px}.pop .opt small{color:var(--muted);font-size:11.5px;line-height:1.35}
+
+/* ---------- KPI-Kacheln */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:calc(12px*var(--d));margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.kpi .kh{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600}
+.kpi .kh .kic{width:30px;height:30px;border-radius:calc(var(--r-sm)*.8);display:grid;place-items:center;background:var(--acc-soft);color:var(--accent)}
+.kpi .kv{font-size:26px;font-weight:750;letter-spacing:-.6px;margin-top:10px}
+.kpi .kf{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.good .kic{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.kpi.warn .kic{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.kpi.pink .kic{background:color-mix(in srgb,var(--accent2) 14%,transparent);color:var(--accent2)}
+.kpi .spark{position:absolute;right:12px;bottom:12px;opacity:.9}
+.meter{height:7px;border-radius:var(--r-pill);background:var(--panel3);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--grad)}
+
+/* ---------- Diagramm */
+.chart{display:flex;align-items:flex-end;gap:5px;height:180px;padding:10px 4px 0}
+.chart .col{flex:1;display:flex;flex-direction:column-reverse;border-radius:6px 6px 3px 3px;overflow:hidden;min-height:2px;background:var(--panel3);position:relative;cursor:default}
+.chart .col i{display:block;width:100%}
+.chart .col:hover{outline:2px solid var(--acc-line)}
+.chart .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:4px 8px;border-radius:8px;font-size:11px;white-space:nowrap;display:none;z-index:5}
+.chart .col:hover .tip{display:block}
+.chartx{display:flex;gap:5px;padding:4px 4px 0;font-size:10.5px;color:var(--muted)}.chartx span{flex:1;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- Übersicht */
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--panel)),color-mix(in srgb,var(--accent2) 12%,var(--panel)))!important;border:1px solid var(--acc-line)!important;padding:28px!important;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;background:var(--grad);opacity:.14;filter:blur(10px)}
+.hero h1{font-size:28px!important;letter-spacing:-.6px}
+.quickask{border-radius:var(--r)!important;padding:6px 6px 6px 16px!important;box-shadow:var(--shadow)}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.panelhead b{display:flex;align-items:center;gap:9px;font-size:14px}
+.panelhead b .hic{width:30px;height:30px;border-radius:calc(var(--r-sm)*.8);display:grid;place-items:center;background:var(--acc-soft);color:var(--accent)}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qa button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r-sm);background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:600;transition:.15s}
+.qa button:hover{border-color:var(--acc-line);transform:translateY(-1px)}
+.qa button .ic{color:var(--accent)}
+
+/* ---------- Chat */
+.sessions{background:color-mix(in srgb,var(--panel) 55%,transparent)!important}
+.sessions .s{border-radius:var(--r-sm)!important}
+.chatbar{gap:8px!important;padding:10px 18px!important;border-bottom:1px solid var(--line)}
+.msg .av{border-radius:calc(var(--r-sm)*.9)!important;display:grid;place-items:center}
+.msg .av .ic{width:16px;height:16px}
+.msg.u .bubble{border-radius:var(--r) var(--r) 6px var(--r)!important;background:var(--grad)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.msg.a .md{background:var(--panel);border:1px solid var(--line);border-radius:6px var(--r) var(--r) var(--r);padding:14px 16px;box-shadow:var(--shadow-sm)}
+.msg.a .md:empty{display:none}
+.composer .box{border-radius:var(--r-lg)!important;box-shadow:var(--shadow-lg)!important;padding:10px 10px 8px!important;background:var(--panel)!important}
+.composer textarea{font-family:var(--font)!important;font-size:14.5px!important}
+.composer .tools{gap:6px!important;align-items:center}
+.composer .tools .btn.icon{width:36px;height:36px;border-radius:var(--r-pill);background:transparent;box-shadow:none;border-color:transparent}
+.composer .tools .btn.icon:hover{background:var(--panel2)}
+.composer .send{width:40px;height:40px;border-radius:var(--r-pill);padding:0;border:0;background:var(--grad);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--accent) 80%,transparent);transition:.15s}
+.composer .send:hover{transform:scale(1.05)}
+.composer .send.stop{background:var(--text);color:var(--bg)}
+.composer .hint{font-size:11.5px;color:var(--muted);padding:6px 6px 0}
+.rec{display:none;align-items:center;gap:10px;padding:6px 10px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-size:12.5px;font-weight:650}
+.rec.on{display:inline-flex}
+.rec .dotr{width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pulse 1s infinite}
+.rec .wave{display:flex;gap:2px;align-items:center;height:16px}.rec .wave i{width:3px;border-radius:2px;background:var(--bad);height:4px;transition:height .08s}
+@keyframes pulse{50%{opacity:.35}}
+.attach span{border-radius:var(--r-sm)!important}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--r-sm);padding:5px 8px 5px 5px;font-size:12px;margin:0 6px 6px 0;max-width:260px}
+.att img,.att .aic{width:34px;height:34px;border-radius:calc(var(--r-sm)*.7);object-fit:cover;display:grid;place-items:center;background:var(--acc-soft);color:var(--accent)}
+.att .an{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att .ax{cursor:pointer;color:var(--muted);padding:2px}.att .ax:hover{color:var(--bad)}
+.queued{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.queued div{align-self:flex-end;max-width:80%;font-size:13px;background:var(--acc-soft);border:1px dashed var(--acc-line);border-radius:var(--r);padding:7px 12px;display:flex;gap:8px;align-items:center}
+.queued div.done{border-style:solid;opacity:.75}
+/* Checkliste wie bei Claude */
+.checklist{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:12px 14px;margin:6px 0 8px;box-shadow:var(--shadow-sm);max-width:640px}
+.checklist .ch{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.checklist .ch .bar2{flex:1;height:5px;border-radius:99px;background:var(--panel3);overflow:hidden;margin-left:6px}.checklist .ch .bar2 i{display:block;height:100%;background:var(--grad);transition:width .4s}
+.checklist .it{display:flex;gap:10px;align-items:flex-start;padding:5px 2px;font-size:13.5px}
+.checklist .it .st{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex-shrink:0;margin-top:1px;display:grid;place-items:center}
+.checklist .it.run .st{border-color:var(--accent);border-top-color:transparent;animation:spin 0.8s linear infinite}
+.checklist .it.done .st{background:var(--ok);border-color:var(--ok);color:#fff}
+.checklist .it.fail .st{background:var(--warn);border-color:var(--warn);color:#fff}
+.checklist .it .st .ic{width:11px;height:11px;stroke-width:3.5}
+.checklist .it.done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
+.checklist .it.run .tx{font-weight:650}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-msg{font-size:13.5px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--panel));border-radius:4px var(--r-sm) var(--r-sm) 4px;padding:8px 12px;margin:6px 0;max-width:640px;white-space:pre-wrap}
+.progress-msg.warn{border-left-color:var(--warn)}
+.progress-msg.say{border-left-color:var(--line2);background:var(--panel)}
+.steer-msg{font-size:12.5px;color:var(--muted);margin:4px 0;display:flex;gap:6px;align-items:center}
+/* Aussehen-Vorschau */
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--panel),0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:inset 0 0 0 3px var(--panel),0 0 0 2px var(--text)}
+.lookprev{border-radius:var(--r-lg);border:1px solid var(--line);padding:18px;background:var(--bg)}
+@media (max-width:900px){.app,.app.compact{grid-template-columns:1fr}.pghead{gap:12px}.pgic{width:40px;height:40px}.page{padding:20px 16px 60px}}
+
+/* ---------- Kalender */
+.calwrap{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cgrid .wd{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px}
+.cday{min-height:104px;border-radius:var(--r-sm);background:var(--panel2);border:1px solid transparent;padding:6px;cursor:pointer;transition:.12s;overflow:hidden}
+.cgrid.week .cday{min-height:380px}
+.cday:hover{border-color:var(--acc-line)}
+.cday.out{opacity:.45}
+.cday.today{border-color:var(--accent);background:var(--acc-soft)}
+.cday .dn{font-size:12px;font-weight:700;margin-bottom:4px}
+.cday.today .dn{color:var(--accent)}
+.cev{font-size:11.5px;padding:3px 7px;border-radius:7px;margin-bottom:3px;background:color-mix(in srgb,var(--c) 16%,var(--panel));border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;display:flex;gap:4px;align-items:center}
+.cev .t{font-weight:700;color:var(--c)}
+.clday{padding:10px 4px;border-bottom:1px solid var(--line)}.clday b{display:block;margin-bottom:6px}
+.clday .cev{font-size:13px;padding:7px 10px;white-space:normal}
+.calside{position:sticky;top:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+/* ---------- Modelle-Nutzung, Tresor-Feld */
+.pusage{margin:10px 0 4px;padding:10px 12px;border-radius:var(--r-sm);background:var(--panel2);border:1px solid var(--line)}
+.secretbox{border:1px dashed var(--acc-line);background:var(--acc-soft);border-radius:var(--r);padding:12px;margin-bottom:6px}
+.levels .lv b .ic{width:22px;height:22px;color:var(--accent)}
+@media (max-width:1100px){.calwrap{grid-template-columns:1fr}.calside{position:static}}
+
+nav>*{flex-shrink:0}
+.composer textarea,.composer textarea:focus{border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 10px!important}
+input[type=range]{accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+.composer .box:focus-within{border-color:var(--acc-line)!important}
+
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav:hover{scrollbar-width:thin}
+
+.brand .logo{background:linear-gradient(145deg,#3a4955,#1f2a33)!important;color:#fff;box-shadow:0 6px 18px -6px #1fb3cf88!important}
+.brand .logo .fpmark{width:24px;height:24px}
+.bplus{color:var(--accent)}
+.empty .logo .fpmark{width:34px;height:34px}
+
+/* Sprechen */
+@keyframes orbPulse{50%{transform:scale(1.07)}}@keyframes orbSpin{to{filter:hue-rotate(360deg) saturate(.7)}}@keyframes orbTalk{to{transform:scale(1.1)}}
+@keyframes orbRing{from{transform:scale(.95);opacity:1}to{transform:scale(1.25);opacity:0}}
+.vlog{text-align:left;margin-top:20px;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.vlog div{padding:8px 12px;border-radius:var(--r-sm);font-size:13.5px;background:var(--panel2)}
+.vlog div.u{align-self:flex-end;background:var(--acc-soft)}
+.vlog div.x{align-self:flex-end;background:none;opacity:.6;font-style:italic;font-size:12px;padding:2px 12px}
+body.tgapp nav,body.tgapp .sessions{display:none!important}body.tgapp #callBox{background:var(--bg)}
+#callBox{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px)}
+.callcard{background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:34px 30px 24px;width:min(360px,calc(100vw - 32px));text-align:center}
+.callcard h2{margin:8px 0 6px;font-size:22px}.callwhy{color:var(--muted);margin:6px 0 22px;min-height:22px}
+.callav{width:92px;height:92px;border-radius:26px;margin-bottom:10px}.callav.ring{animation:callpulse 1.2s ease-in-out infinite}
+@keyframes callpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}50%{box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 0%,transparent)}}
+.ttabs{display:flex;margin:10px 0 12px}.ttabs button{flex:1;font-size:12.5px}
+.tprof{display:flex;gap:12px;align-items:center;margin-bottom:10px}.tav{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--panel2);border:1px solid var(--line)}
+.tdl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:0;font-size:13.5px}.tdl dt{color:var(--muted);font-size:12.5px}.tdl dd{margin:0;word-break:break-word}
+.tchat{max-height:340px;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.tchat .tm{padding:8px 12px;border-radius:12px;font-size:13.5px;max-width:92%}.tchat .tm.u{align-self:flex-end;background:var(--acc-soft)}.tchat .tm.a{align-self:flex-start;background:var(--panel2)}
+.tchat .tm.wait{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.callmode .seg button{font-size:12px;padding:5px 10px}
+.callbtns{display:flex;justify-content:center;gap:44px;margin-bottom:10px}
+.callbtn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff}.callbtn .ic{width:26px;height:26px}
+.callbtn.yes{background:#16a34a}.callbtn.no{background:#dc2626}.callbtn.mute{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.callbtn.mute.on{background:var(--text);color:var(--bg)}
+.wiz{max-width:760px;margin:0 auto}.wiz .steps{display:flex;gap:6px;margin:4px 0 22px}.wiz .steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.wiz .steps i.on{background:var(--accent)}
+.wiz h1{margin:0 0 6px}.wiz .lead{color:var(--muted);margin:0 0 20px}.wiz .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.pcard{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--panel);margin-bottom:10px}.pcard.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.pcard .row{gap:8px;flex-wrap:wrap}.pcard input{flex:1;min-width:200px}.pcard .res{font-size:12.5px;margin-top:6px}
+.caprow{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}.caprow:last-child{border:0}
+.caprow .st{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.st.ok{background:var(--ok)}.st.teilweise{background:var(--warn)}.st.fehlt{background:var(--bad)}.st.optional{background:var(--line2);color:var(--muted)}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.helpitem{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);cursor:pointer;transition:.12s}
+.helpitem:hover,.helpitem.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc-soft)}.helpitem b{display:block;font-size:14px}.helpitem small{color:var(--muted);font-size:12.5px}
+.helpitem .hic{flex:0 0 auto}.helpdetail h2{display:flex;align-items:center;gap:8px}.helph{font-size:13px;margin:16px 0 6px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.helpcmd{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.helpcmd:last-child{border:0}.helpcmd code{font-size:13px}.helpcmd .small{flex:1;min-width:140px}
+.spkbox{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;margin:6px 0 14px;background:var(--panel2)}.spkbox p{margin:6px 0}
+.vlog .vmdl{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:4px}
+/* Galerie */
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gitem{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+.gitem img,.gitem video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--panel3);cursor:pointer}
+.gitem .gm{height:120px;display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--panel)),color-mix(in srgb,var(--accent2) 20%,var(--panel)));color:var(--accent)}
+.gitem .gm .ic{width:42px;height:42px}
+.gitem audio{width:100%;display:block}
+.gitem .gi{padding:8px 10px;display:flex;align-items:center;gap:6px;font-size:12px}
+.gitem .gi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Chats & Projekte */
+.sessions .s{display:flex;align-items:center;gap:6px}
+.sessions .s .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sessions .s .x{opacity:0;transition:.12s}.sessions .s:hover .x{opacity:1}
+.sessions .s .pinI{color:var(--accent)}
+.proj{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r-sm);cursor:pointer;font-size:13px}
+.proj:hover,.proj.on{background:var(--acc-soft)}
+.proj .pc{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.proj .pc .ic{width:14px;height:14px}
+.proj .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.menu{position:fixed;z-index:80;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);padding:5px;min-width:200px}
+.menu div{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+.menu div:hover{background:var(--panel2)}.menu div.bad{color:var(--bad)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px}
+/* Einstellungs-Suche */
+.setsearch{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.setsearch input{border:0!important;background:transparent!important;box-shadow:none!important;font-size:15px}
+.setsearch .ic{color:var(--muted)}
+.infobox{border:1px solid var(--acc-line);background:var(--acc-soft);border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:13px}
+.infobox>b{display:block;margin-bottom:4px}
+.metr{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.metr span{display:flex;gap:5px;align-items:center}
+.dots{letter-spacing:1px;color:var(--accent)}.dots i{color:var(--line2);font-style:normal}
+.lv .metr{margin-top:8px}
+.qrbox{background:#fff;border-radius:var(--r-sm);padding:10px;display:inline-block}
+.qrbox svg{display:block;width:180px;height:180px}
+
+nav .setbtn{margin-top:8px;border:1px solid var(--line);background:var(--panel2);font-weight:650}
+nav .setbtn.on{border-color:var(--acc-line)}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hubcard{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);cursor:pointer;box-shadow:var(--shadow-sm);transition:.15s}
+.hubcard:hover{border-color:var(--acc-line);transform:translateY(-1px);box-shadow:var(--shadow)}
+.hubcard .hc{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--accent);flex-shrink:0}
+.hubcard b{display:block;font-size:14px}.hubcard small{color:var(--muted);font-size:12px;line-height:1.35;display:block;margin-top:2px}
+.hubcard .cnt{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;font-weight:700;align-self:center}
+.advbtn{display:flex;align-items:center;gap:10px;width:100%;margin:22px 0 12px;padding:14px 16px;border-radius:var(--r);border:1px dashed var(--line2);background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+.advbtn:hover{border-color:var(--acc-line);background:var(--acc-soft)}
+.advbtn .ic.chev{margin-left:auto;transition:transform .2s}.advbtn.open .ic.chev{transform:rotate(180deg)}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:6px}
+.crumb:hover{color:var(--accent)}
+.hres{margin-bottom:18px}
+.hres .where{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 6px;display:flex;align-items:center;gap:8px}
+
+.navfoot{position:sticky;bottom:-16px;margin:0 -12px -16px;padding:8px 12px 14px;background:linear-gradient(to bottom,transparent,var(--bg2) 14px);z-index:2}
+.navfoot .setbtn{width:100%;box-sizing:border-box}
+.footrow{display:flex;gap:6px;align-items:center}.footrow .setbtn{flex:1;min-width:0;width:auto}
+.footrow .themebtn{flex:0 0 auto;width:auto;padding-left:8px;padding-right:8px}.footrow .themebtn .lbl{display:none}
+.app.compact .footrow{flex-direction:column;align-items:stretch}
+.app.compact .navfoot .mini{display:none}
+
+.morebtn{display:flex;align-items:center;gap:8px;margin:18px auto 14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow-sm)}
+.morebtn:hover{color:var(--text);border-color:var(--acc-line)}
+.morebtn .ic{transition:transform .2s}
+section.showadv .morebtn .ic{transform:rotate(180deg)}
+body:not(.simple) .morebtn{display:none}
+body.simple section:not(.showadv) .adv{display:none!important}
+.hubhead{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 2px 10px}
+.hubhead:first-child{margin-top:4px}
+body.simple .composer .hint{display:none}
+body.simple #chatModel{display:none}
+
+.setsearch input{flex:1;width:100%;min-width:0}
+
+.lv .metr{gap:2px 12px;font-size:11.5px;margin-top:8px}
+.lv .metr span{gap:4px}
+.lv .metr .ic{width:13px;height:13px}
+.lv .dots{font-size:8px;letter-spacing:2px}
+
+#p-chat.on{grid-template-columns:240px 1fr}
+#p-chat.on.nosess{grid-template-columns:0 1fr}
+#p-chat.nosess .sessions{display:none}
+@media (min-width:1600px){#p-chat.on{grid-template-columns:280px 1fr}}
+
+/* ---- Die Kugel (Sprechen & Anruf): atmet, hört, denkt, spricht – reagiert auf die Lautstärke (--lvl 0…1) ---- */
+.orb{--lvl:0;--sz:190px;width:var(--sz);height:var(--sz);margin:10px auto 0;cursor:pointer;position:relative;border-radius:50%;
+  transform:scale(calc(1 + var(--lvl) * .14));transition:transform .09s linear,filter .3s;-webkit-tap-highlight-color:transparent}
+.orb.mini{--sz:120px;margin:4px auto 10px;cursor:default}
+.orb .og{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) calc(38% + var(--lvl) * 50%),transparent) 0%,transparent 65%);filter:blur(6px);transition:opacity .3s}
+.orb .oc{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#8ff4fc,var(--accent) 45%,var(--accent2) 100%);
+  box-shadow:inset 0 -14px 34px #0004,0 26px 60px -22px color-mix(in srgb,var(--accent) 85%,transparent);animation:orbBreath 4.5s ease-in-out infinite}
+.orb .os{position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent 0 20%,#ffffff40 30%,transparent 45% 60%,color-mix(in srgb,var(--accent2) 70%,#fff) 72%,transparent 85%);
+  animation:orbSwirl 14s linear infinite;mix-blend-mode:soft-light;opacity:.9}
+.orb .oi{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#ffffffb0,transparent 58%)}
+.orb .or{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);opacity:0;pointer-events:none}
+.orb .op{position:absolute;inset:-14%;border-radius:50%;opacity:0;transition:opacity .4s;pointer-events:none;animation:orbSwirl 3s linear infinite}
+.orb .op i{position:absolute;width:8px;height:8px;border-radius:50%;background:#bff8ff;box-shadow:0 0 10px var(--accent);left:calc(50% - 4px);top:-4px}
+.orb .op i:nth-child(2){transform:rotate(120deg);transform-origin:4px calc(var(--sz) * .64 + 4px)}.orb .op i:nth-child(3){transform:rotate(240deg);transform-origin:4px calc(var(--sz) * .64 + 4px)}
+.orb:hover:not(.mini){filter:brightness(1.07)}
+.orb.idle .oc,.orb:not([class*=" "]) .oc{animation:orbBreath 4.5s ease-in-out infinite}
+.orb.listen .or,.orb.follow .or,.orb.wake .or{animation:orbRing 2.6s ease-out infinite}.orb.listen .r2,.orb.follow .r2,.orb.wake .r2{animation-delay:1.3s}
+.orb.hear .or{animation:orbRing 1.1s ease-out infinite}.orb.hear .r2{animation-delay:.55s}.orb.hear .os{animation-duration:5s}
+.orb.think .os{animation-duration:1.8s}.orb.think .op{opacity:1}.orb.think .oc{animation:orbThink 2.2s ease-in-out infinite}
+.orb.speak .os{animation-duration:4s}.orb.speak .or{animation:orbRing 1.6s ease-out infinite}.orb.speak .r2{animation-delay:.8s}
+.orb.speak.novol .oc{animation:orbTalk .35s ease-in-out infinite alternate}
+@keyframes orbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes orbSwirl{to{transform:rotate(360deg)}}
+@keyframes orbThink{0%,100%{transform:scale(1);filter:hue-rotate(0deg)}50%{transform:scale(.97);filter:hue-rotate(-18deg)}}
+@keyframes orbTalk{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes orbRing{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+/* Mehr Leben: flüssige Farbwolken im Inneren, Bahnen außen, Funkeln – alles stärker beim Hören, Denken, Sprechen */
+.orb{--bs:1}
+.orb.hear{--bs:.65}.orb.think{--bs:.4}.orb.speak{--bs:.55}
+.orb .ob{position:absolute;border-radius:50%;filter:blur(12px);pointer-events:none;scale:calc(1 + var(--lvl) * .55);transition:scale .12s linear}
+.orb .b1{width:72%;height:72%;left:-14%;top:-10%;background:#86f7ff;opacity:.8;mix-blend-mode:screen;animation:orbBlob1 calc(var(--bs) * 9s) ease-in-out infinite}
+.orb .b2{width:78%;height:78%;right:-20%;bottom:-18%;background:color-mix(in srgb,var(--accent2) 55%,#4b3cff);opacity:.55;animation:orbBlob2 calc(var(--bs) * 11s) ease-in-out infinite}
+.orb .b3{width:42%;height:42%;left:30%;top:34%;background:#fff;opacity:.28;mix-blend-mode:screen;animation:orbBlob3 calc(var(--bs) * 7s) ease-in-out infinite}
+.orb .oa,.orb .oa::after{position:absolute;border-radius:50%;pointer-events:none;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px),#000 calc(100% - .5px),transparent);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px),#000 calc(100% - .5px),transparent)}
+.orb .oa{inset:-10%;background:conic-gradient(from 0deg,transparent 0 50%,color-mix(in srgb,var(--accent) 85%,#fff) 82%,transparent 100%);opacity:.6;animation:orbSwirl calc(var(--bs) * 8s) linear infinite}
+.orb .oa::after{content:"";inset:7%;background:conic-gradient(from 180deg,transparent 0 62%,color-mix(in srgb,var(--accent2) 80%,#fff) 90%,transparent 100%);opacity:.8;animation:orbSwirl calc(var(--bs) * 12s) linear infinite reverse}
+.orb .oc{animation:orbBreath 4.5s ease-in-out infinite,orbMorph calc(var(--bs) * 8s) ease-in-out infinite}
+.orb .og{animation:orbGlow 4.5s ease-in-out infinite}
+.orb.idle .op{opacity:.5;animation-duration:14s}
+.orb .op i{animation:orbTwinkle 1.8s ease-in-out infinite alternate}.orb .op i:nth-child(2){animation-delay:.6s}.orb .op i:nth-child(3){animation-delay:1.2s}
+.orb.hear .op,.orb.speak .op{opacity:.85;animation-duration:5s}
+.orb.think .oa{opacity:1}.orb.listen .oa,.orb.wake .oa,.orb.follow .oa{opacity:.85}
+.orb.think .oc{animation:orbThink 2.2s ease-in-out infinite,orbMorph 2.4s ease-in-out infinite}
+.orb.speak.novol .oc{animation:orbTalk .35s ease-in-out infinite alternate,orbMorph 2s ease-in-out infinite}
+@keyframes orbBlob1{0%,100%{transform:translate(0,0)}33%{transform:translate(32%,18%)}66%{transform:translate(8%,42%)}}
+@keyframes orbBlob2{0%,100%{transform:translate(0,0)}40%{transform:translate(-34%,-22%)}75%{transform:translate(-8%,-40%)}}
+@keyframes orbBlob3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30%,-28%) scale(1.3)}}
+@keyframes orbMorph{0%,100%{border-radius:50%}25%{border-radius:52% 48% 50% 50%/48% 52% 48% 52%}50%{border-radius:48% 52% 53% 47%/52% 47% 53% 48%}75%{border-radius:51% 49% 47% 53%/49% 53% 47% 51%}}
+@keyframes orbGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes orbTwinkle{from{opacity:.35;scale:.7}to{opacity:1;scale:1.15}}
+[data-anim="off"] .orb *::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){.orb *::after{animation:none!important}}
+[data-anim="off"] .orb *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.orb *{animation:none!important}}
+
+/* ---- Arbeitsanzeige: 4 Punkte, die nacheinander aufleuchten und kreisen (wie ein kleiner Motor) ---- */
+.work{display:flex;align-items:center;gap:10px;padding:6px 2px 8px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.work .wtxt{color:var(--text);min-width:0;max-width:min(560px,70vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work .wtime{font-variant-numeric:tabular-nums;opacity:.8}
+.wdots{display:grid;grid-template-columns:6px 6px;gap:3px;width:15px;height:15px;animation:wspin 2.4s linear infinite;flex:0 0 auto}
+.wdots i{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.25;animation:wpulse 1.2s ease-in-out infinite}
+.wdots i:nth-child(2){animation-delay:.3s}.wdots i:nth-child(4){animation-delay:.6s}.wdots i:nth-child(3){animation-delay:.9s}
+@keyframes wpulse{0%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1.15);background:var(--accent2)}}
+@keyframes wspin{to{transform:rotate(360deg)}}
+[data-anim="off"] .wdots,[data-anim="off"] .wdots i{animation:none;opacity:.8}
+.accb{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.accb.voll{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}.accb.nur_lesen{color:var(--ok)}
+/* ---- Live-Ansicht wie ein kleines Terminal ---- */
+.cons{margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1117}
+.cons summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;font-size:12.5px;color:#c9d1d9;background:#161b22;cursor:pointer;list-style:none}
+.cons summary::-webkit-details-marker{display:none}.cons .ctitle{display:flex;align-items:center;gap:6px;font-weight:600}
+.consbody{max-height:260px;overflow:auto;padding:8px 12px;font:12.5px/1.5 var(--mono);color:#c9d1d9}
+.cl-cmd{display:flex;gap:8px;align-items:flex-start;margin-top:4px}.cl-cmd .pr{color:#3fb950;flex:0 0 auto}.cl-cmd .cmd{white-space:pre-wrap;word-break:break-word;color:#e6edf3;flex:1}
+.cl-cmd .adm{flex:0 0 auto;display:inline-flex;gap:3px;align-items:center;font-size:11px;color:#ffb86b;border:1px solid #ffb86b66;border-radius:6px;padding:0 6px}
+.cl-cmd .run::after{content:"▍";color:#3fb950;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.cl-out{white-space:pre-wrap;word-break:break-word;color:#8b949e;margin:2px 0 6px 18px}.cl-out.err{color:#ff7b72}
+.cons .accb{color:#8b949e;border-color:#30363d}
+.mdl[data-dur]::after{content:" · " attr(data-dur);opacity:.8}
+
+/* ================= ANPASSUNG AN JEDE BILDSCHIRMGRÖSSE (Handy · Tablet · PC · großer Bildschirm) ================= */
+#mbar,#mtabs,#navShade{display:none}
+@media (min-width:1500px){.page:not(#p-chat):not(#p-show):not(#p-browser):not(#p-ext){margin-left:auto;margin-right:auto}}
+@media (min-width:2200px){:root{font-size:15px}.page:not(#p-chat):not(#p-show):not(#p-browser):not(#p-ext){max-width:1400px}}
+@media (max-width:900px){
+  .app,.app.compact{grid-template-columns:1fr!important}
+  nav,.app.compact nav{position:fixed!important;top:0;bottom:0;left:0;width:min(300px,86vw)!important;z-index:80;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 60px #0006;overflow-y:auto}
+  nav.open{transform:none}
+  .app.compact nav .lbl,.app.compact nav .grp span{display:revert!important}
+  #navShade{display:block;position:fixed;inset:0;z-index:79;background:#0007;opacity:0;pointer-events:none;transition:opacity .2s}
+  nav.open~#navShade,#navShade.on{opacity:1;pointer-events:auto}
+  #mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:50;height:54px;padding:0 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+  #mbar b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mbar img{width:30px;height:30px;border-radius:9px}
+  main{height:100vh;height:100dvh}
+  .page{padding:16px 14px 90px!important;max-width:none!important}
+  /* Chat: eine Spalte, Gesprächsliste als ausklappbare Seite */
+  #p-chat.on{grid-template-columns:1fr!important;height:calc(100dvh - 54px)!important;padding:0!important}
+  #p-chat .sessions{display:block!important;position:fixed;top:0;bottom:0;left:0;width:min(320px,88vw);z-index:81;transform:translateX(-105%);transition:transform .22s ease;background:var(--bg2)!important;box-shadow:0 20px 60px #0006}
+  #p-chat.showsess .sessions{transform:none}
+  #p-chat .chat{height:calc(100dvh - 54px)!important}
+  body.pg-chat #mtabs{display:none!important}
+  nav,.app.compact nav{background:var(--panel)!important;backdrop-filter:none!important}
+  .composer{padding:8px 10px 10px}
+  .composer .tools{flex-wrap:wrap;row-gap:6px}
+  .composer .pill{padding:6px 10px;font-size:12px}
+  .chatbar{padding:8px 10px!important;gap:6px!important;flex-wrap:wrap}
+  .chatbar .menu-btn{display:none!important}
+  .chatbar #chatAgent{max-width:40vw}
+  .msg{gap:8px}.msg .av{width:30px;height:30px}
+  .hero{padding:20px!important}
+  .grid,.grid3,.grid4,.grid2,.levels,.kanban{grid-template-columns:1fr!important}
+  .callcard{padding:28px 20px 20px}
+}
+@media (max-width:600px){
+  #mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;height:62px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 18px -10px #0003}
+  #mtabs button{all:unset;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);border-radius:12px;cursor:pointer}
+  #mtabs button.on{color:var(--accent)}#mtabs button .ic{width:22px;height:22px}
+  .page{padding-bottom:96px!important}
+  .tgapp #mtabs,.tgapp #mbar{display:none}
+}
+@media (min-width:901px) and (max-width:1199px){
+  .page{padding:22px 22px 60px}
+}
+
+/* ---------- Flexano-Dropdowns & Dialoge (statt System-Optik) */
+select.fx-hidden,input.fx-hidden{display:none!important}
+.fxsel{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;text-align:left;cursor:pointer;
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-sm,10px);padding:9px 12px;font:inherit;line-height:1.25;transition:border-color .15s,box-shadow .15s}
+.fxsel:hover{border-color:var(--acc-line,var(--accent))}
+.fxsel:focus-visible,.fxsel.open{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--acc-soft,rgba(79,110,247,.15))}
+.fxsel:disabled{opacity:.55;cursor:not-allowed}
+.fxsel .fxlbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fxsel .fxchev{flex:none;opacity:.6;transition:transform .15s}
+.fxsel.open .fxchev{transform:rotate(180deg)}
+.fxpop{position:fixed;z-index:9999;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:6px;
+  box-shadow:0 18px 40px -12px rgba(15,20,40,.35),0 4px 12px -4px rgba(15,20,40,.18);overflow-y:auto;overscroll-behavior:contain;animation:fxin .12s ease-out}
+@keyframes fxin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.fxopt{padding:8px 12px 8px 30px;border-radius:9px;cursor:pointer;white-space:nowrap;position:relative;font-size:14px}
+.fxopt:hover,.fxopt.hl{background:var(--acc-soft,rgba(79,110,247,.12))}
+.fxopt.sel{color:var(--accent);font-weight:600}
+.fxopt.sel::before{content:"✓";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px}
+.fxopt.dis{opacity:.45;cursor:not-allowed}
+.fxopt.dis:hover{background:none}
+.fxgrp{padding:8px 12px 4px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fxdlg-back{position:fixed;inset:0;z-index:10000;background:rgba(10,12,20,.42);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fxfade .12s}
+@keyframes fxfade{from{opacity:0}to{opacity:1}}
+.fxdlg{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(460px,100%);
+  box-shadow:0 30px 70px -20px rgba(10,12,30,.5);animation:fxin .15s ease-out}
+.fxdlg-t{display:block;font-size:16px;margin-bottom:6px}
+.fxdlg-x{line-height:1.5;white-space:normal;word-break:break-word}
+.fxdlg-in{margin-top:12px}
+.fxdlg-b{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 4px var(--acc-soft,rgba(79,110,247,.2))}
+.btn.danger:focus-visible{box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;border-color:transparent!important}
+.chatbar .fxsel[data-for=chatAgent]{max-width:40vw}
+
+/* ---------- Datum & Uhrzeit (eigener Kalender statt System-Optik) */
+.fxsel.fxdate{justify-content:flex-start}
+.fxsel.fxdate .fxlbl{flex:1}
+.fxsel .fxdic{flex:none;opacity:.7;color:var(--accent)}
+.fxsel .fxph{color:var(--muted)}
+.fxcal{padding:10px;min-width:0;overflow:auto}
+.fxcal-body{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.fxcal-d{width:266px}
+.fxcal-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.fxcal-h b{font-size:14px;text-transform:capitalize}
+.fxnav{width:32px;height:32px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);cursor:pointer;display:grid;place-items:center}
+.fxnav:hover{background:var(--acc-soft,rgba(79,110,247,.12));border-color:var(--line)}
+.fxcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.fxwd{font-size:11px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0;text-transform:uppercase}
+.fxday{height:34px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer;padding:0}
+.fxday:hover,.fxday.hl{background:var(--acc-soft,rgba(79,110,247,.12))}
+.fxday.out{color:var(--muted);opacity:.55}
+.fxday.today{border-color:var(--accent);font-weight:700}
+.fxday.sel{background:var(--grad,var(--accent));color:#fff;font-weight:700;border-color:transparent}
+.fxday:disabled{opacity:.25;cursor:not-allowed;background:none}
+.fxcal-t{display:flex;flex-direction:column;min-width:118px}
+.fxcal-th{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 2px 6px}
+.fxtcols{display:flex;gap:6px;flex:1;min-height:0}
+.fxtcol{display:flex;flex-direction:column;gap:2px;overflow-y:auto;max-height:236px;padding-right:2px;overscroll-behavior:contain;scrollbar-width:thin}
+.fxcal-time .fxtcol{max-height:220px}
+.fxtime{width:52px;flex:none;height:32px;border-radius:9px;border:1px solid transparent;background:none;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer;font-variant-numeric:tabular-nums}
+.fxtime:hover{background:var(--acc-soft,rgba(79,110,247,.12))}
+.fxtime.sel{background:var(--grad,var(--accent));color:#fff;font-weight:700}
+.fxcal-f{display:flex;gap:6px;justify-content:flex-end;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.fxcal-f .btn.pri{margin-left:auto}
+/* ---------- Persönlicher Assistent */
+.asstate{display:flex;align-items:center;gap:8px;font-weight:600}
+.asdot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}.asdot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.astips{display:grid;gap:4px;margin-top:8px;font-size:13px}
+.asItem{border-left:4px solid var(--line)}
+.asItem.imp-hoch{border-left-color:var(--bad)}.asItem.imp-mittel{border-left-color:var(--accent)}.asItem.imp-niedrig{border-left-color:var(--line)}
+.asItem.done{opacity:.78}
+.astag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+.astag.hoch{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.astag.niedrig{color:var(--muted)}
+.askurz{margin:10px 0 6px;line-height:1.5}
+.asorig summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+.aspre{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.5;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px;max-height:320px;overflow:auto}
+.aswarn{margin:8px 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--text);font-size:13px}
+.asline{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.asline>span:first-of-type{flex:1;min-width:0}
+.asdrafts{display:grid;gap:10px;margin-top:10px}
+.asdraft textarea{width:100%;margin-top:4px;font-family:inherit;font-size:14px;line-height:1.5}
+#asText,#asStyle{font-family:inherit}
+.asdraft.sent{margin-top:10px}
+.asact{margin-top:12px;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.asblocks{display:grid;gap:6px;margin:8px 0}
+.asblock{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--accent)}
+.asblock.pause{border-left-color:var(--ok)}.asblock.nachrichten{border-left-color:var(--warn)}
+.asbt{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;min-width:92px}
+#asList{display:grid;gap:12px}
+
+/* ---------- Handy-App */
+a.btn{text-decoration:none}
+/* Platzhalter im Chat-Feld nie umbrechen (sonst müsste man darin scrollen) */
+.composer textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Stopp-Knopf beim Arbeiten: klar erkennbar (rot mit weißem Quadrat) */
+.composer .send.stop{background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(220,38,38,.6)!important}
+.composer .send.stop .ic{width:15px;height:15px;fill:currentColor}
+/* Farbwähler im Flexano-Look (rund wie die Farbpunkte, kein weißer System-Kasten) */
+input[type=color]{-webkit-appearance:none;appearance:none;width:40px;height:40px;padding:0;border:2px solid var(--line);border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
+input[type=color]::-moz-color-swatch{border:none;border-radius:50%}
+/* ---------- Eingabefeld mit Knopf daneben: der Text läuft NIE unter den Knopf (überall) */
+input,textarea{min-width:0;text-overflow:ellipsis}
+.quickask input{flex:1 1 auto;width:auto!important;min-width:0}
+.quickask>.btn,.quickask>svg,.row>.btn{flex-shrink:0}
+/* ---------- Text-Felder in einer Zeile werden nie zu schmal: lieber in die nächste Zeile (am Handy: Textbox oben, volle Breite) */
+.row>textarea{min-width:min(260px,100%)}
+.row>input:not([type]),.row>input[type=text],.row>input[type=search],.row>input[type=email],.row>input[type=url],.row>input[type=password]{min-width:min(170px,100%)}
+@media (max-width:700px){.row>textarea{order:-1;flex:1 1 100%!important;min-height:96px}}
+/* ---------- Am Handy: Auswahl-Schalter bleiben EINE Zeile (gleich breite Felder, Text bricht im Feld um),
+   Adress-/Pfad-Felder bekommen eine eigene Zeile über die ganze Breite */
+@media (max-width:700px){
+  html,body{overflow-x:hidden}
+  /* Auswahl-Schalter: ordentliches Raster aus gleich großen Feldern statt überquellender „Pille“ */
+  .seg{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:3px!important;width:100%;max-width:100%;border-radius:14px!important;box-sizing:border-box}
+  .seg button{min-width:0;white-space:normal;text-align:center;justify-content:center;line-height:1.25;border-radius:10px!important;padding:8px 8px!important}
+  /* Chat-Eingabe: eine Reihe – die Schalter werden runde Symbole, Senden sitzt rechts */
+  .composer .tools{flex-wrap:nowrap!important;gap:4px!important}
+  .composer .tools .pill{font-size:0!important;gap:0!important;width:36px;height:36px;padding:0!important;justify-content:center;flex:none}
+  .composer .tools .pill .ic{width:17px;height:17px;margin:0}
+  .composer .send{flex:none}
+  /* Chat-Kopfzeile: immer EINE Zeile – Titel wird gekürzt, nicht umgebrochen */
+  .chatbar{flex-wrap:nowrap!important}
+  .chatbar #chatTitle{flex:1 1 auto;min-width:0;max-width:none!important}
+  .chatbar>span[style*="flex:1"]{display:none}
+  .chatbar .fxsel[data-for=chatAgent]{max-width:38vw;flex:none}
+  .chatbar>.btn{flex:none}
+  .bwbar{flex-wrap:wrap}.bwbar>input{order:-1;flex:1 1 100%!important;min-width:0}
+  #shPath{flex:1 1 100%!important}
+}
+/* ---------- Meldungen klein oben rechts – nie über dem Eingabefeld */
+.toast{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto!important;right:12px;left:auto;align-items:flex-end;gap:6px!important;pointer-events:none;max-width:min(260px,calc(100vw - 96px))}
+.toast div{pointer-events:auto;cursor:pointer;font-size:12px!important;line-height:1.3;padding:6px 10px!important;border-radius:10px!important;max-width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:calc(2.6em + 12px);opacity:.94;box-shadow:0 6px 16px -8px rgba(0,0,0,.45)!important}
+.toast div .ic{width:13px;height:13px}
+.quickask input:focus,.quickask input:focus-visible{box-shadow:none!important;outline:none!important}
+.handydev{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="login" id="login"><div class="card" style="width:320px"><h1>Flexano</h1><p class="sub">Passwort eingeben</p>
+<input type="password" id="pw" onkeydown="if(event.key==='Enter')doLogin()"><div style="height:10px"></div><button class="btn pri" onclick="doLogin()">Anmelden</button></div></div>
+
+<div class="app">
+<nav id="nav">
+  <div class="brand"><div class="logo"><svg class="fpmark" viewBox="0 0 512 512">
+  <defs><linearGradient id="tqm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fe0ee"/><stop offset="1" stop-color="#1590c0"/></linearGradient><linearGradient id="roof2" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="372" y2="0"><stop offset=".45" stop-color="currentColor"/><stop offset=".8" stop-color="#3fe0ee"/><stop offset="1" stop-color="#1aa6cc"/></linearGradient></defs>
+  <path d="M120 172 V416 H202 V292 H304 L330 222 H202 V172 Z" fill="currentColor"/><path d="M120 96 H372 L344 172 H120 Z" fill="url(#roof2)"/>
+  <circle cx="386" cy="356" r="64" fill="url(#tqm2)"/><ellipse cx="366" cy="333" rx="22" ry="14" transform="rotate(-35 366 333)" fill="#fff" opacity=".45"/>
+</svg></div><span class="bt"><span id="brandName">Flex<span class="bplus">ano</span></span></span><button class="collapse" title="Seitenleiste ein-/ausklappen" onclick="toggleSidebar()"><svg class="ic"><use href="#i-panel-left-close"/></svg></button></div>
+  <button class="newbtn" onclick="show('chat');newChat()" title="Neuer Auftrag"><svg class="ic"><use href="#i-plus"/></svg><span>Neuer Auftrag</span></button>
+  <div class="search-btn" onclick="openPalette()" title="Suchen & Befehle (Strg+K)"><svg class="ic sm"><use href="#i-search"/></svg><span>Suchen & Befehle</span><kbd>Strg K</kbd></div>
+  <button class="nb" data-p="home" title="Übersicht"><span class="nic"><svg class="ic"><use href="#i-layout-dashboard"/></svg></span><span class="lbl">Übersicht</span><span class="cnt hide" id="cntHome"></span></button>
+  <button class="nb" data-p="chat" title="Chat"><span class="nic"><svg class="ic"><use href="#i-message-square"/></svg></span><span class="lbl">Chat</span></button>
+  <button class="nb" data-p="voice" title="Sprechen"><span class="nic"><svg class="ic"><use href="#i-audio-lines"/></svg></span><span class="lbl">Sprechen</span><span class="cnt hide" id="cntVoice">an</span></button>
+  <div class="grp" data-g="work" onclick="toggleGrp(this)"><span>Arbeiten</span><svg class="ic"><use href="#i-chevron-down"/></svg></div>
+  <div class="grpbox">
+  <button class="nb" data-p="assistent" title="Assistent"><span class="nic"><svg class="ic"><use href="#i-briefcase"/></svg></span><span class="lbl">Assistent</span><span class="cnt hide" id="cntAssist"></span></button>
+  <button class="nb" data-p="calendar" title="Kalender"><span class="nic"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="lbl">Kalender</span></button>
+  <button class="nb" data-p="todos" title="Aufgaben"><span class="nic"><svg class="ic"><use href="#i-list-todo"/></svg></span><span class="lbl">Aufgaben</span></button>
+  <button class="nb" data-p="projekte" title="Projekte"><span class="nic"><svg class="ic"><use href="#i-rocket"/></svg></span><span class="lbl">Projekte</span></button>
+  <button class="nb" data-p="notizen" title="Notizen"><span class="nic"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="lbl">Notizen</span></button>
+  <button class="nb" data-p="tv" title="Fernseher"><span class="nic"><svg class="ic"><use href="#i-monitor"/></svg></span><span class="lbl">Fernseher</span></button>
+  <button class="nb" data-p="werkstatt3d" title="3D-Werkstatt"><span class="nic"><svg class="ic"><use href="#i-box"/></svg></span><span class="lbl">3D-Werkstatt</span></button>
+  <button class="nb" data-p="github" title="GitHub"><span class="nic"><svg class="ic"><use href="#i-command"/></svg></span><span class="lbl">GitHub</span></button>
+  <button class="nb" data-p="plan" title="Plan & Regeln"><span class="nic"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="lbl">Plan & Regeln</span></button>
+  <button class="nb" data-p="gallery" title="Galerie & Medien"><span class="nic"><svg class="ic"><use href="#i-images"/></svg></span><span class="lbl">Galerie & Medien</span></button>
+  <button class="nb" data-p="show" title="Anzeige"><span class="nic"><svg class="ic"><use href="#i-image"/></svg></span><span class="lbl">Anzeige</span><span class="cnt hide" id="cntShow"></span></button>
+  <button class="nb" data-p="browser" title="Browser"><span class="nic"><svg class="ic"><use href="#i-globe"/></svg></span><span class="lbl">Browser</span><span class="cnt hide" id="cntBrowser">live</span></button>
+  <button class="nb" data-p="agents" title="Team"><span class="nic"><svg class="ic"><use href="#i-users"/></svg></span><span class="lbl">Team</span></button>
+  <button class="nb" data-p="apps" title="Apps"><span class="nic"><svg class="ic"><use href="#i-box"/></svg></span><span class="lbl">Apps</span><span class="cnt hide" id="cntApps"></span></button>
+  </div>
+  <div class="grp" data-g="know" onclick="toggleGrp(this)"><span>Wissen</span><svg class="ic"><use href="#i-chevron-down"/></svg></div>
+  <div class="grpbox">
+  <button class="nb" data-p="memory" title="Gedächtnis"><span class="nic"><svg class="ic"><use href="#i-brain"/></svg></span><span class="lbl">Gedächtnis</span></button>
+  <button class="nb" data-p="knowledge" title="Wissensbasis"><span class="nic"><svg class="ic"><use href="#i-folder-open"/></svg></span><span class="lbl">Wissensbasis</span></button>
+  <button class="nb" data-p="hilfe" title="Hilfe (F1)"><span class="nic"><svg class="ic"><use href="#i-circle-help"/></svg></span><span class="lbl">Hilfe</span></button>
+  </div>
+  <div id="extGrp" class="hide"><div class="grp" data-g="ext" onclick="toggleGrp(this)"><span>Erweiterungen</span><svg class="ic"><use href="#i-chevron-down"/></svg></div><div class="grpbox"><div id="extNav"></div></div></div>
+  <div class="grow"></div>
+  <div class="navfoot"><div class="mini" id="navStatus"></div>
+  <div class="footrow"><button class="nb setbtn" data-p="hub" title="Einstellungen"><span class="nic"><svg class="ic"><use href="#i-settings"/></svg></span><span class="lbl">Einstellungen</span><span class="cnt hide" id="cntDoctor"></span><span class="cnt hide" id="cntPlugins"></span><span class="cnt hide" id="cntChannels"></span></button>
+  <button class="nb themebtn" data-p="hilfe" title="Hilfe (F1)"><span class="nic"><svg class="ic"><use href="#i-circle-help"/></svg></span></button>
+  <button class="nb themebtn" id="themeBtn" onclick="toggleTheme()" title="Hell / Dunkel umschalten"><span class="nic"><svg class="ic"><use href="#i-moon"/></svg></span></button></div></div>
+</nav>
+<div id="navShade" onclick="toggleNav(false)"></div>
+<main>
+<div id="mbar"><button class="btn icon ghost" onclick="toggleNav(true)" title="Menü"><svg class="ic"><use href="#i-menu"/></svg></button><img src="/icon.svg" alt=""><b id="mbarTitle">Flexano</b>
+  <button class="btn icon ghost" onclick="show('hilfe')" title="Hilfe"><svg class="ic"><use href="#i-circle-help"/></svg></button><button class="btn icon ghost" onclick="toggleTheme()" title="Hell/Dunkel"><svg class="ic"><use href="#i-sun-moon"/></svg></button></div>
+
+<!-- ÜBERSICHT -->
+<section class="page" id="p-home">
+  <div class="hero"><div class="row between" style="position:relative;z-index:1;align-items:flex-start">
+      <div><div class="small muted" id="heroDate" style="font-weight:600;text-transform:uppercase;letter-spacing:.06em"></div><h1 id="hello">Hallo!</h1><p class="sub" style="margin:0" id="heroSub"></p></div>
+      <div class="row"><button class="btn" onclick="openPalette()"><svg class="ic sm"><use href="#i-command"/></svg> Befehle</button><button class="btn pri" onclick="show('chat');newChat()"><svg class="ic sm"><use href="#i-message-square"/></svg> Neuer Chat</button></div></div>
+    <div class="quickask" style="position:relative;z-index:1"><svg class="ic"><use href="#i-sparkles"/></svg><input type="text" id="homeAsk" placeholder="Frag Flexano etwas oder gib einen Auftrag …" onkeydown="if(event.key==='Enter')homeAsk()"><button class="btn pri" onclick="homeAsk()">Los <svg class="ic sm"><use href="#i-arrow-right"/></svg></button></div>
+    <div class="row" id="heroChips" style="margin-top:12px;position:relative;z-index:1"></div></div>
+  <div class="card hl hide" id="homePending"></div>
+  <div class="card hide" id="homeAlert"></div>
+  <div class="grid" style="margin-top:4px">
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-calendar"/></svg></span>Als Nächstes</b><button class="btn sm ghost" onclick="show('calendar')">Kalender</button></div><div id="homeJobs"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-list-todo"/></svg></span>Offene Aufgaben</b><button class="btn sm ghost" onclick="show('todos')">Alle</button></div><div id="homeTodos"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-history"/></svg></span>Letzte Gespräche</b><button class="btn sm ghost" onclick="show('chat')">Chat</button></div><div id="homeRecent"></div></div>
+  </div>
+  <div id="homeCaps"></div>
+  <div class="hide" id="homeHidden">
+  <div class="kpis" id="homeStats"></div>
+  <div class="grid2">
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-chart-column"/></svg></span>Nutzung · 7 Tage</b><button class="btn sm" onclick="show('stats')">Details</button></div><div id="homeUsage"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-stethoscope"/></svg></span>Zustand</b><button class="btn sm" onclick="show('doctor')">Doktor</button></div><div id="homeHealth"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-radio-tower"/></svg></span>Kanäle</b><button class="btn sm" onclick="show('channels')">Einrichten</button></div><div id="homeChannels" class="row"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-zap"/></svg></span>Schnell-Aktionen</b></div><div class="qa">
+      <button onclick="runNight()"><svg class="ic"><use href="#i-moon"/></svg>Jetzt schlafen</button><button onclick="location.href='/api/backup'"><svg class="ic"><use href="#i-save"/></svg>Backup laden</button>
+      <button onclick="show('scout')"><svg class="ic"><use href="#i-telescope"/></svg>Neue Modelle suchen</button><button onclick="show('knowledge')"><svg class="ic"><use href="#i-upload"/></svg>Dokument hochladen</button></div></div>
+  </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section class="page" id="p-chat">
+  <div class="sessions">
+    <button class="btn pri" style="width:100%;margin-bottom:10px" onclick="newChat()"><svg class="ic sm"><use href="#i-plus"/></svg> Neues Gespräch</button>
+    <input type="text" placeholder="Verlauf durchsuchen…" oninput="filterSessions(this.value)" style="margin-bottom:10px">
+    <div class="row between" style="margin:4px 2px 6px"><span class="small muted" style="font-weight:700;letter-spacing:.06em">PROJEKTE</span><button class="btn sm ghost" title="Neues Projekt" onclick="projectEdit()"><svg class="ic sm"><use href="#i-folder-plus"/></svg></button></div>
+    <div id="projectList"></div>
+    <div id="projBar" class="hide"></div>
+    <div class="small muted" style="font-weight:700;letter-spacing:.06em;margin:12px 2px 6px" id="chatsHead">CHATS</div>
+    <div id="sessionList"></div>
+    <button class="btn sm ghost" style="width:100%;margin-top:8px" id="archBtn2" onclick="toggleArchive()"><svg class="ic sm"><use href="#i-archive"/></svg> Archiv</button>
+  </div>
+  <div class="chat" id="chatPane">
+    <div class="drop" id="drop"><svg class="ic lg"><use href="#i-paperclip"/></svg> Dateien hier ablegen</div>
+    <div class="chatbar">
+      <button class="btn icon ghost menu-btn" onclick="toggleNav()"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <button class="btn icon ghost" id="sessBtn" title="Verlauf ein-/ausblenden" onclick="toggleSessions()"><svg class="ic"><use href="#i-panel-left-close"/></svg></button>
+      <b id="chatTitle" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%">Neues Gespräch</b>
+      <span style="flex:1"></span>
+      <select id="chatAgent" style="width:auto;border-radius:999px;padding:6px 12px;font-size:12.5px"><option value="">Allgemeiner Agent</option></select>
+      <button class="btn icon ghost" title="Mehr" onclick="chatMenu(event)"><svg class="ic"><use href="#i-ellipsis-vertical"/></svg></button>
+      <span class="hide"><button class="btn sm ghost" id="incogBtn" onclick="toggleIncog()" title="Inkognito: nichts wird gespeichert oder gelernt"><svg class="ic sm"><use href="#i-glasses"/></svg> Inkognito</button>
+      <button class="btn sm ghost" id="speakBtn" onclick="toggleSpeak()" title="Antworten automatisch vorlesen"><svg class="ic sm"><use href="#i-volume-2"/></svg> Vorlesen</button>
+      <button class="btn sm ghost" onclick="exportChat()" title="Gespräch als Datei speichern"><svg class="ic sm"><use href="#i-download"/></svg> Export</button></span>
+    </div>
+    <div class="incog" id="incogBar">Inkognito – dieses Gespräch wird nicht gespeichert und Flexano lernt nichts daraus.</div>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer"><div class="queued" id="queued"></div><div class="box">
+      <div class="attach" id="attach"></div>
+      <div class="modechip hide" id="modeChip"></div>
+      <div class="secretbox hide" id="secretBox"></div>
+      <div class="cmdpop hide" id="cmdPop"></div>
+      <textarea id="input" rows="1" placeholder="Schreib Flexano eine Nachricht … (/ für Befehle)"></textarea>
+      <div class="tools">
+        <input type="file" id="fileIn" multiple class="hide" onchange="addFiles(this.files);this.value=''">
+        <input type="file" id="fileImg" accept="image/*" multiple class="hide" onchange="addFiles(this.files);this.value=''">
+        <input type="file" id="fileVid" accept="video/*" class="hide" onchange="addFiles(this.files);this.value=''">
+        <input type="file" id="fileAud" accept="audio/*" multiple class="hide" onchange="addFiles(this.files);this.value=''">
+        <input type="file" id="fileCam" accept="image/*" capture="environment" class="hide" onchange="addFiles(this.files);this.value=''">
+        <input type="file" id="file3d" accept=".glb,.gltf,.obj,.stl,.ply,.fbx,.3mf,.dae" multiple class="hide" onchange="addFiles(this.files);this.value=''">
+        <div style="position:relative"><button class="btn icon" title="Bild, Video, Musik oder Datei hinzufügen" onclick="togglePop('plusPop',event)"><svg class="ic"><use href="#i-plus"/></svg></button>
+          <div class="pop" id="plusPop">
+            <div class="small muted" style="padding:6px 10px 2px;font-weight:600">Hinzufügen</div>
+            <div class="opt" onclick="$('fileImg').click()"><svg class="ic"><use href="#i-image-plus"/></svg><div><b>Bilder</b><small>Fotos, Screenshots – auch einfügen mit Strg+V</small></div></div>
+            <div class="opt" onclick="$('fileVid').click()"><svg class="ic"><use href="#i-video"/></svg><div><b>Video</b><small>Flexano schaut Standbilder an und hört den Ton</small></div></div>
+            <div class="opt" onclick="$('fileAud').click()"><svg class="ic"><use href="#i-music"/></svg><div><b>Musik & Audio</b><small>Sprachnachrichten, Aufnahmen, Songs</small></div></div>
+            <div class="opt" onclick="$('fileIn').click()"><svg class="ic"><use href="#i-file-plus"/></svg><div><b>Datei / Dokument</b><small>PDF, Word, Excel, Code, alles</small></div></div>
+            <div class="opt" onclick="$('file3d').click()"><svg class="ic"><use href="#i-box"/></svg><div><b>3D-Modell</b><small>GLB, GLTF, OBJ, STL, PLY, FBX, 3MF, DAE – ansehen, ändern, umwandeln</small></div></div>
+            <div class="opt" onclick="$('fileCam').click()"><svg class="ic"><use href="#i-camera"/></svg><div><b>Foto aufnehmen</b><small>Kamera (Handy/Laptop)</small></div></div>
+            <div class="opt" onclick="openSecretBox()"><svg class="ic"><use href="#i-lock-keyhole"/></svg><div><b>Geheimnis geben</b><small>Key oder Passwort sicher in den Tresor</small></div></div>
+            <div class="small muted" style="padding:8px 10px 2px;font-weight:600">Erstellen</div>
+            <div class="opt" onclick="setMode('bild')"><svg class="ic"><use href="#i-image"/></svg><div><b>Bild erstellen</b><small>Beschreib es – Flexano malt es</small></div></div>
+            <div class="opt" onclick="setMode('3d')"><svg class="ic"><use href="#i-box"/></svg><div><b>3D-Modell erstellen</b><small>Zum Drehen, für AR und den 3D-Drucker</small></div></div>
+            <div class="opt" onclick="setMode('projekt')"><svg class="ic"><use href="#i-gamepad-2"/></svg><div><b>Webseite, App oder Spiel</b><small>Wird gebaut, getestet und angezeigt</small></div></div>
+            <div class="opt" onclick="setMode('musik')"><svg class="ic"><use href="#i-music"/></svg><div><b>Musik erstellen</b><small>Song oder Melodie nach Beschreibung</small></div></div>
+            <div class="opt" onclick="setMode('video')"><svg class="ic"><use href="#i-clapperboard"/></svg><div><b>Video erstellen</b><small>Kurzes Video nach Beschreibung</small></div></div>
+            <div class="opt" onclick="setMode('bearbeiten')"><svg class="ic"><use href="#i-brush"/></svg><div><b>Bild, Musik oder Video bearbeiten</b><small>Datei anhängen und sagen, was passieren soll</small></div></div>
+            <div class="opt" onclick="setMode('recherche')"><svg class="ic"><use href="#i-telescope"/></svg><div><b>Gründliche Recherche</b><small>Viele Quellen, Bericht mit Belegen</small></div></div>
+            <div class="opt" onclick="setMode('funktion')"><svg class="ic"><use href="#i-wand-sparkles"/></svg><div><b>Neue Flexano-Funktion</b><small>Flexano baut sich selbst etwas dazu</small></div></div>
+            <div class="opt" onclick="setMode('auftrag')"><svg class="ic"><use href="#i-alarm-clock"/></svg><div><b>Auftrag planen</b><small>Aufbereiten, nachfragen, zur gewünschten Zeit</small></div></div>
+          </div></div>
+        <button class="btn icon" id="micBtn" onclick="toggleMic()" title="Spracheingabe"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <div class="rec" id="recBar"><span class="dotr"></span><span id="recTime">0:00</span><span class="wave" id="recWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button class="btn sm ghost" onclick="toggleMic(true)" title="Abbrechen"><svg class="ic sm"><use href="#i-x"/></svg></button></div>
+        <div style="position:relative"><button class="pill" id="accPill" onclick="togglePop('accPop',event)" title="Was darf Flexano auf diesem PC?"></button><div class="pop" id="accPop"></div></div>
+        <div style="position:relative" id="strengthWrap"><button class="pill" id="strengthPill" onclick="togglePop('strengthPop',event)" title="Wie gründlich soll Flexano arbeiten?"></button><div class="pop" id="strengthPop"></div></div>
+        <button class="pill" id="pushBtn" onclick="togglePushNext()" title="Push, wenn die nächste Antwort fertig ist"><svg class="ic sm"><use href="#i-bell"/></svg></button>
+        <div style="position:relative"><button class="pill" id="reglerPill" onclick="togglePop('reglerPop',event)" title="Welche KI-Modelle?"></button><div class="pop" id="reglerPop"></div></div>
+        <input type="range" min="0" max="3" step="1" id="chatRegler" class="hide"><b id="reglerText" class="hide"></b>
+        <span style="flex:1"></span>
+        <span class="muted small" id="chatModel" title="Womit arbeitet Flexano gerade? Klicken für Details" onclick="show('regler')" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px"></span>
+        <button class="send stop" id="stopBtn" style="display:none" onclick="stopRun()" title="Stoppen"><svg class="ic sm"><use href="#i-square"/></svg></button>
+        <button class="send" id="sendBtn" onclick="send()" title="Senden"><svg class="ic"><use href="#i-send-horizontal"/></svg></button></div>
+    </div><div class="hint" id="composerHint">Enter = senden · Shift+Enter = neue Zeile · Während Flexano arbeitet, einfach weiterschreiben – es wird eingebaut.</div></div>
+  </div>
+</section>
+
+<!-- REGLER -->
+<section class="page" id="p-regler">
+  <h1>Regler & Stärke</h1>
+  <p class="sub">Welche KI-Modelle Flexano benutzt. Auf 0 arbeitet es mit den Standard-Modellen – der Booster sorgt dafür, dass sie gründlich arbeiten. Weiter oben kommt Premium-KI (Claude, ChatGPT) dazu.</p>
+  <h2>Welche KI? (Regler)</h2>
+  <div class="levels" id="levels"></div>
+  <h2>Wie gründlich? (Stärke)</h2>
+  <p class="muted small">Gilt für alle Aufträge – im Chat kannst du sie auch pro Nachricht unten im Eingabefeld umstellen. Bei Claude wird damit auch die Denk-Tiefe (effort) gesteuert.</p>
+  <div class="levels" id="strengthCards"></div>
+<button class="morebtn" onclick="toggleMore(this)" data-l="Profi-Einstellungen anzeigen (Modelle je Rolle, Booster, Lernen)"><svg class="ic sm"><use href="#i-chevron-down"/></svg> <span>Profi-Einstellungen anzeigen (Modelle je Rolle, Booster, Lernen)</span></button>
+  <div class="adv">
+  <h2>Welche Modelle wofür?</h2>
+  <p class="muted small">Jede Rolle kann mehrere Modelle haben. Das erste wird benutzt, die anderen springen ein, wenn eins am Limit ist. Neue Modelle findest du unter „Modelle & Keys“ oder „Modell-Scout“.</p>
+  <div class="grid" id="roles"></div>
+  <h2>Modell je nach Aufgabe</h2>
+  <p class="muted small">Optional: eigenes Modell für Programmieren, Recherche usw. Leer = Hauptmodell.</p>
+  <div class="grid" id="routes"></div>
+  <h2>Schlau-Booster</h2>
+  <div class="card" id="boostForm"></div>
+  <h2>Lernen & Sub-Agenten</h2>
+  <div class="card" id="learnForm"></div>
+  </div>
+</section>
+
+<!-- MODELLE -->
+<section class="page" id="p-models">
+  <h1>Modelle & API-Keys</h1>
+  <p class="sub">Keys eintragen, Modelle laden und Rollen zuweisen. Grün = Standard, lila = Premium.</p>
+  <div class="row adv" style="margin-bottom:14px"><input type="text" id="provFilter" placeholder="Anbieter suchen…" style="max-width:260px" oninput="renderModels(true)">
+    <label class="row small"><span class="switch"><input type="checkbox" id="provFree" onchange="renderModels(true)"><i></i></span> nur Standard</label>
+    <label class="row small"><span class="switch"><input type="checkbox" id="provKey" onchange="renderModels(true)"><i></i></span> nur mit Key</label></div>
+  <div class="grid" id="provList"></div>
+<button class="morebtn" onclick="toggleMore(this)" data-l="Mehr anzeigen (Nutzung, Modelle laden, Filter, eigener Anbieter)"><svg class="ic sm"><use href="#i-chevron-down"/></svg> <span>Mehr anzeigen (Nutzung, Modelle laden, Filter, eigener Anbieter)</span></button>
+  <div class="adv">
+  <h2>Eigenen Anbieter hinzufügen</h2>
+  <div class="card"><div class="grid">
+    <label class="f"><span>Kurzname</span><input type="text" id="cpName" placeholder="meinserver"></label>
+    <label class="f"><span>Anzeigename</span><input type="text" id="cpLabel" placeholder="Mein Server"></label>
+    <label class="f"><span>Adresse (OpenAI-kompatibel)</span><input type="text" id="cpUrl" placeholder="http://192.168.1.10:8000/v1"></label>
+    <label class="f"><span>Art</span><select id="cpKind"><option value="openai">OpenAI-kompatibel</option><option value="anthropic">Anthropic-kompatibel</option></select></label>
+  </div><div class="row"><label class="row"><span class="switch"><input type="checkbox" id="cpFree" checked><i></i></span> zählt als Standard</label>
+  <label class="row"><span class="switch"><input type="checkbox" id="cpNoKey"><i></i></span> braucht keinen Key</label>
+  <button class="btn pri" onclick="addProvider()">Hinzufügen</button></div></div>
+  </div>
+</section>
+
+<!-- SCOUT -->
+<section class="page" id="p-scout">
+  <h1>Modell-Scout</h1>
+  <p class="sub">Findet neue Modelle, prüft ob deine Modelle laufen, und testet Modelle mit 4 kleinen Aufgaben (Rechnen, JSON, Anweisungen befolgen, Werkzeuge). So findest du die besten Modelle.</p>
+  <div class="card"><div class="row between"><b>🩺 Gesundheit deiner Modelle</b><button class="btn" onclick="runHealth(this)">Jetzt prüfen</button></div><div id="scoutHealth" style="margin-top:10px"></div></div>
+  <div class="card"><div class="row between"><b>🔎 Neue Modelle mit Werkzeug-Unterstützung</b><button class="btn" onclick="discover(this)">Suchen</button></div>
+    <p class="muted small">Haken setzen und „Testen“ – max. 16 auf einmal. Deine aktuellen Modelle sind schon angehakt.</p>
+    <div class="list" id="scoutFound" style="max-height:260px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" onclick="bench()">🏁 Ausgewählte testen</button><span id="benchState" class="muted small"></span></div></div>
+  <div class="card"><b>🏆 Ergebnis</b><table class="t" id="benchTable" style="margin-top:8px"></table></div>
+</section>
+
+<!-- TEAM -->
+<section class="page" id="p-browser" style="max-width:none">
+  <h1>🌐 Browser</h1>
+  <p class="sub">Flexano' eigener Browser – getrennt von deinem, mit eigenem Profil. Du siehst live, was Flexano macht, und kannst selbst eingreifen: ins Bild klicken, tippen, scrollen (z. B. zum Einloggen – Passwörter tippt Flexano nie selbst). Im Chat einfach sagen: „Geh auf … und …“.</p>
+  <div class="bwbar">
+    <button class="btn sm" title="Zurück" onclick="bw({kind:'back'})">←</button><button class="btn sm" title="Vor" onclick="bw({kind:'forward'})">→</button><button class="btn sm" title="Neu laden" onclick="bw({kind:'reload'})">⟳</button>
+    <input type="text" id="bwUrl" placeholder="Adresse oder Suchbegriff …" onkeydown="if(event.key==='Enter')bw({kind:'goto',url:this.value})">
+    <button class="btn pri sm" onclick="bw({kind:'goto',url:$('bwUrl').value})">Los</button>
+    <button class="btn sm" title="Neuer Tab" onclick="bw({kind:'newtab'})">＋ Tab</button>
+    <button class="btn sm" title="Bildschirmfoto in die Anzeige" onclick="bwShot()">📷</button>
+    <button class="btn sm bad" title="Browser schließen" onclick="bw({kind:'close'})">⏻</button>
+  </div>
+  <div class="bwtabs" id="bwTabs"></div>
+  <div class="bwscreen" id="bwScreen" tabindex="0">
+    <img id="bwImg" alt="" style="display:none">
+    <div class="bwempty" id="bwEmpty"><div style="font-size:40px">🌐</div><div>Der Browser ist gerade zu.<br>Gib oben eine Adresse ein – oder sag Flexano im Chat, was es im Internet erledigen soll.</div><div class="small" id="bwWhich"></div></div>
+  </div>
+  <p class="small muted" style="margin-top:8px">Tipp: Erst ins Bild klicken, dann tippen – Tasten wie Enter, Tab, Pfeile und ⌫ gehen direkt an die Seite. Mausrad = scrollen.</p>
+  <details class="small"><summary class="muted" style="cursor:pointer">Was hat Flexano im Browser gemacht?</summary><div id="bwLog" class="small muted" style="margin-top:6px"></div></details>
+</section>
+
+<section class="page" id="p-show" style="max-width:none">
+  <h1>🖼️ Anzeige</h1>
+  <p class="sub">Hier zeigt Flexano dir Dinge: Bilder, Videos, Musik, PDFs, Word/Excel/PowerPoint, Tabellen, Code, Webseiten, eigene Mini-Apps und 3D-Modelle zum Drehen. Du kannst auch selbst etwas öffnen – Pfad eingeben oder eine Datei hochladen – und es mit jedem installierten Programm öffnen.</p>
+  <div class="row" style="margin-bottom:12px">
+    <input type="text" id="shPath" placeholder="Pfad, Ordner oder Link – z. B. ~/Bilder oder ~/Downloads/haus.stl" onkeydown="if(event.key==='Enter')showOpen()" style="flex:1">
+    <button class="btn pri" onclick="showOpen()">Anzeigen</button>
+    <label class="btn">📎 Hochladen<input type="file" multiple hidden onchange="showUpload(this.files)"></label>
+    <button class="btn" title="Alle Programme" onclick="showApps()">🧰 Programme</button>
+    <button class="btn" onclick="showClear()">Verlauf leeren</button>
+  </div>
+  <div class="showwrap"><div class="showlist" id="shList"></div><div class="card showmain" id="shMain"><p class="muted">Noch nichts angezeigt. Sag z. B. im Chat: „Zeig mir das Bild …“ oder „Mach ein 3D-Modell von einem Würfel und zeig es mir“.</p></div></div>
+</section>
+
+<section class="page" id="p-agents" style="max-width:none">
+  <div class="row between"><div><h1>👥 Team</h1><p class="sub" style="margin-bottom:10px">Dein KI-Team als Stammbaum. Teamleitungen geben Aufgaben an ihre Untergebenen ab. Karte anklicken = bearbeiten · Karte auf eine andere ziehen = unterordnen · ＋ an einer Karte = Unter-Agent.</p></div></div>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn pri" onclick="teamNew('')">＋ Agent</button>
+    <button class="btn" onclick="toggleBox('archBox')">🤖 KI-Team-Architekt</button>
+    <button class="btn" onclick="autoModels()">🎯 Modelle automatisch verteilen</button>
+    <select id="tplTeam" style="width:auto" onchange="if(this.value){teamTemplate(this.value);this.value=''}"><option value="">📦 Team-Vorlage …</option></select>
+    <a class="btn" href="/api/team/export" style="text-decoration:none;color:inherit">⬇ Export</a>
+    <input type="file" id="teamImp" accept=".json" class="hide" onchange="teamImport(this.files[0]);this.value=''"><button class="btn" onclick="$('teamImp').click()">⬆ Import</button>
+    <span style="flex:1"></span>
+    <button class="btn sm" onclick="teamZoom(-0.1)">−</button><span class="small muted" id="zoomTxt">100 %</span><button class="btn sm" onclick="teamZoom(0.1)">＋</button><button class="btn sm" title="Ganzen Stammbaum einpassen" onclick="teamFit()">⤢</button>
+  </div>
+  <div class="card hl hide" id="archBox"><b>🤖 KI-Team-Architekt</b> <span class="small muted">– beschreib dein Ziel, die KI plant Rollen, Aufbau, Werkzeuge und Modelle</span>
+    <div class="row" style="margin-top:8px;align-items:flex-start"><textarea id="archGoal" rows="2" style="flex:1;min-height:52px;font-family:var(--font);font-size:14px" placeholder="z. B. „Ich will Handy-Apps entwickeln und veröffentlichen“ – oder leer lassen: dann verbessert die KI dein bestehendes Team"></textarea>
+      <button class="btn pri" id="archBtn" onclick="teamDesign()">Plan erstellen</button></div>
+    <div id="archPlan"></div></div>
+  <div class="card hl hide" id="autoBox"></div>
+  <div class="teamwrap">
+    <div class="treebox" id="treeBox"><div id="treeWrap" style="position:relative;margin:0 auto"></div></div>
+    <div class="card teamedit hide" id="teamEdit"></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="page" id="p-skills">
+  <h1>Skills</h1>
+  <p class="sub">Gespeicherte Anleitungen. Flexano schreibt sich nach schwierigen Aufgaben selbst welche und verbessert sie im Schlaf. Kompatibel mit Hermes und OpenClaw.</p>
+  <details class="card" id="skillHub"><summary><b>🛒 Skill-Katalog (ClawHub) – sicher übernehmen</b></summary>
+    <p class="small muted">Tausende Skills aus der OpenClaw-Gemeinschaft. Flexano übernimmt nur die Anleitung – nie mitgelieferte Programme –, prüft sie vorher mit festen Regeln und per KI und schaltet sie erst mal aus.</p>
+    <div class="row"><input type="text" id="hubQ" placeholder="Suchen, z. B. Rezepte, Steuern, Excel, Fitness …" style="max-width:380px" onkeydown="if(event.key==='Enter')hubSearch()"><button class="btn" onclick="hubSearch()">Suchen</button></div>
+    <div class="grid" id="hubResults" style="margin-top:10px"></div></details>
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn pri" onclick="editSkill()">＋ Neuer Skill</button>
+    <button class="btn" onclick="show('plugins');$('genKind').value='skill';$('genDesc').focus()">🤖 Mit KI erstellen</button>
+    <button class="btn" onclick="openGallery()">🖼 Galerie</button>
+    <input type="text" id="skillFilter" placeholder="Suchen…" style="max-width:220px" oninput="renderSkills()">
+    <input type="text" id="importPath" placeholder="Ordner zum Importieren" style="max-width:380px">
+    <button class="btn" onclick="importSkills()">Importieren</button>
+  </div>
+  <div class="card hide" id="gallery"><div class="row between"><b>🖼 Skill-Galerie</b><button class="btn sm" onclick="$('gallery').classList.add('hide')">✕</button></div>
+    <p class="small muted">Wähle einzelne Skills aus Hermes, OpenClaw oder einem anderen Ordner. Ausgewählte werden sofort eingeschaltet.</p>
+    <div class="row"><input id="galSrc" list="galSrcList" style="width:340px" placeholder="Ordner mit Skills, z. B. ~/.hermes/skills" onchange="loadGallery()"><datalist id="galSrcList"><option value="~/.hermes/skills">Hermes</option><option value="~/.openclaw/skills">OpenClaw</option><option value="~/.openclaw/workspace/skills">OpenClaw-Arbeitsbereich</option></datalist>
+      <input type="text" id="galFilter" placeholder="filtern …" style="max-width:240px" oninput="drawGallery()"><button class="btn pri" onclick="importGallery()">Ausgewählte übernehmen</button><span class="muted small" id="galCount"></span></div>
+    <div class="list" id="galList" style="max-height:420px;margin-top:10px"></div></div>
+  <div class="card" id="skillEdit" style="display:none"></div>
+  <div class="card" style="padding:4px 8px"><table class="t" id="skillTable"></table></div>
+</section>
+
+<!-- WERKSTATT -->
+<section class="page" id="p-plugins">
+  <h1>🛠 Werkstatt</h1>
+  <p class="sub">Hier baust du Flexano neue Fähigkeiten – mit deinen eigenen KI-Modellen oder selbst. <b>Werkzeug</b> = eine einzelne Fähigkeit. <b>Erweiterung</b> = alles: Werkzeuge, Hooks, Hintergrund-Aufgaben, eigene Chat-Kanäle und Dashboard-Seiten. <b>Skill</b> = eine Anleitung. Fertige Programme und Dienste verbindest du unter <b>Apps</b>.</p>
+  <div class="card hl"><b>✨ Neue Funktion wünschen</b> <span class="muted small">– Flexano baut, testet und schaltet sie nach deinem OK ohne Neustart ein</span>
+    <div class="row" style="margin-top:8px"><input type="text" id="featureWish" placeholder="z. B. Eine Funktion, die mir jeden Freitag die Spritpreise in meiner Nähe schickt" style="flex:1" onkeydown="if(event.key==='Enter')featureWish()"><button class="btn pri" onclick="featureWish()">Bauen lassen</button></div>
+    <p class="small muted" style="margin:6px 0 0">Geht auch einfach im Chat: „Bau mir eine Funktion, die …“ oder „Ändere meine Funktion …“. Jede Version wird gesichert – „Vorige Version“ macht Änderungen rückgängig.</p></div>
+  <div class="card hl">
+    <b>🤖 KI-Baukasten</b> <span class="muted small">– beschreib einfach, was du willst</span>
+    <div class="row" style="margin-top:10px;align-items:flex-start">
+      <select id="genKind" style="width:auto"><option value="tool">🔧 Werkzeug</option><option value="extension">🧩 Erweiterung</option><option value="skill">📚 Skill</option></select>
+      <textarea id="genDesc" rows="3" style="flex:1;min-height:70px;font-family:var(--font);font-size:14px" placeholder="z. B. „Eine Erweiterung mit eigener Seite, die meine Pflanzen-Gießzeiten verwaltet und mich erinnert“"></textarea>
+      <button class="btn pri" id="genBtn" onclick="generate()">🤖 Bauen</button>
+    </div>
+    <div class="row small muted" style="margin-top:6px">Ideen: <span class="chip" onclick="genIdea(this,'tool')">Witz des Tages</span><span class="chip" onclick="genIdea(this,'tool')">QR-Code-Erzeuger als Datei</span><span class="chip" onclick="genIdea(this,'extension')">Gewohnheiten-Tracker mit Dashboard-Seite</span><span class="chip" onclick="genIdea(this,'extension')">Jede Antwort mit passendem Emoji beenden (Hook)</span><span class="chip" onclick="genIdea(this,'skill')">Bewerbung schreiben</span></div>
+  </div>
+
+  <div class="card hide" id="editor">
+    <div class="row between"><b id="edTitle">Editor</b><span class="row"><span class="muted small" id="edHint"></span><button class="btn sm" onclick="closeEditor()">✕</button></span></div>
+    <div class="row" id="edTabs" style="margin:10px 0"></div>
+    <textarea id="edCode" spellcheck="false" rows="22" style="font-size:12.5px;tab-size:4;white-space:pre"></textarea>
+    <div class="row" style="margin-top:8px" id="edTestRow"><input type="text" id="edArgs" placeholder='Test-Argumente als JSON, z. B. {"stadt": "Berlin"}' style="flex:1"></div>
+    <pre class="mono hide" id="edOut" style="white-space:pre-wrap;background:var(--bg2);padding:10px;border-radius:9px;max-height:300px;overflow:auto"></pre>
+    <div class="row" style="margin-top:8px">
+      <button class="btn pri" onclick="edSave()">💾 Speichern</button>
+      <button class="btn" onclick="edTest()">▶ Testen</button>
+      <input type="text" id="edChange" placeholder="✏️ Was soll die KI ändern? z. B. „zeig auch die Luftfeuchtigkeit“" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')edChangeAI()">
+      <button class="btn" onclick="edChangeAI()">✏️ Ändern lassen</button>
+      <button class="btn hide" id="edFixBtn" onclick="edFixAI()">🩹 Fehler von KI reparieren lassen</button>
+      <button class="btn hide" id="edOpenBtn" onclick="edOpen()">📂 Im Editor öffnen</button>
+    </div>
+  </div>
+
+  <h2>🧩 Erweiterungen</h2>
+  <div class="row" style="margin-bottom:12px">
+    <select id="tplSel" style="width:auto"><option value="leer">Vorlage: leer</option><option value="werkzeug">Vorlage: Werkzeug</option><option value="hook">Vorlage: Hook (Antworten verändern)</option><option value="seite">Vorlage: Dashboard-Seite</option><option value="kanal">Vorlage: eigener Chat-Kanal</option></select>
+    <input type="text" id="tplName" placeholder="name-der-erweiterung" style="max-width:220px"><button class="btn" onclick="newExt()">＋ Neu</button>
+    <input type="file" id="zipIn" accept=".zip" class="hide" onchange="importZip(this.files[0]);this.value=''"><button class="btn" onclick="$('zipIn').click()">📦 ZIP importieren</button>
+    <button class="btn" onclick="devOpen('extensions')">📂 Im Editor öffnen</button>
+  </div>
+  <div class="grid" id="extList"></div>
+
+  <h2>🔧 Einfache Werkzeuge</h2>
+  <div class="row" style="margin-bottom:12px"><button class="btn" onclick="newTool()">＋ Neues Werkzeug selbst schreiben</button><button class="btn" onclick="devOpen('plugins')">📂 Ordner öffnen</button></div>
+  <div id="pluginList"></div>
+
+  <h2>👩‍💻 Entwickeln mit …</h2>
+  <p class="sub">Du bist nicht auf den Baukasten oben angewiesen: Jede Erweiterung ist ein normaler Ordner mit Python-Dateien. Entwickle mit dem Editor, der Plattform oder dem KI-Coding-Tool deiner Wahl – Flexano lädt bei jedem Speichern automatisch neu.</p>
+  <div class="grid">
+    <div class="card"><b>📝 Dein Editor</b><p class="small muted">Wird bei „📂 Öffnen“ benutzt. Gefunden auf diesem PC:</p>
+      <select id="devEditor" onchange="$('devCmdRow').classList.toggle('hide',this.value!=='custom')"></select>
+      <div id="devCmdRow" class="hide" style="margin-top:8px"><input type="text" id="devCmd" placeholder="z. B.  flatpak run com.jetbrains.PyCharm-Community {pfad}"><small class="muted">{pfad} wird durch den Ordner ersetzt</small></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="saveEditor()">Speichern</button><button class="btn sm" onclick="devOpen('extensions')">📂 Alle Erweiterungen öffnen</button></div></div>
+    <div class="card"><b>📁 Eigenen Projektordner einbinden</b><p class="small muted">Erweiterung liegt, wo du willst (z. B. als Git-Projekt in <code>~/Projekte</code>). Flexano verknüpft nur – dein Ordner bleibt, wo er ist. Leerer Ordner? Dann kommt eine Vorlage hinein.</p>
+      <input type="text" id="linkPath" placeholder="~/Projekte/meine-erweiterung"><div class="row" style="margin-top:8px"><select id="linkTpl" style="width:auto"><option value="leer">Vorlage: leer</option><option value="werkzeug">Werkzeug</option><option value="hook">Hook</option><option value="seite">Dashboard-Seite</option><option value="kanal">Chat-Kanal</option></select><button class="btn sm pri" onclick="linkFolder()">Einbinden</button></div></div>
+    <div class="card"><b>🔑 Entwickler-Schlüssel</b><p class="small muted">Für das Kommandozeilen-Werkzeug, andere Rechner, Online-IDEs und KI-Coding-Tools. Auf diesem PC geht es ohne Schlüssel, solange kein Dashboard-Passwort gesetzt ist.</p>
+      <div id="tokState" class="small"></div><div class="row" style="margin-top:8px"><button class="btn sm pri" onclick="makeToken()">Neuen Schlüssel erzeugen</button><button class="btn sm bad" onclick="delToken()">Löschen</button></div></div>
+  </div>
+  <div class="card"><b>🔌 Einrichten für …</b>
+    <div class="row" id="snipTabs" style="margin:10px 0"></div>
+    <p class="small muted" id="snipHelp"></p>
+    <div style="position:relative"><pre class="mono" id="snipCode" style="white-space:pre-wrap;background:var(--bg2);padding:12px;border-radius:9px;margin:0"></pre><button class="btn sm" style="position:absolute;top:8px;right:8px" onclick="navigator.clipboard.writeText($('snipCode').textContent);toast(t('Kopiert'))">📋 Kopieren</button></div>
+  </div>
+</section>
+
+<!-- ERWEITERUNGS-SEITE -->
+<section class="page" id="p-ext" style="max-width:none;padding:0;height:100vh">
+  <iframe id="extFrame" onload="window.themeExtFrame && themeExtFrame()" style="border:0;width:100%;height:100%;background:var(--bg)"></iframe>
+</section>
+
+<!-- WERKZEUGE -->
+<section class="page" id="p-tools">
+  <h1>Werkzeuge</h1>
+  <p class="sub">Die eingebauten Werkzeuge von Flexano und was sie auf deinem PC dürfen. Gefährliche Aktionen fragen nach – mit „Immer erlauben“ lernt Flexano, was du ihm zutraust.</p>
+  <div class="card" id="toolSafety"></div>
+  <h2>Werkzeuge an/aus</h2>
+  <div class="grid" id="toolList"></div>
+  <h2>Websuche</h2>
+  <div class="card" id="searchCard"></div>
+  <h2>Programme & Dienste (MCP)</h2>
+  <div class="card">
+    <p style="margin-top:0">Programme und Dienste wie Home Assistant verbindest du bequem unter <b>Apps</b>.</p>
+    <button class="btn pri" onclick="show('apps')">Zu den Apps</button>
+    <details style="margin-top:10px"><summary class="small muted">Für Experten: MCP-Server als JSON bearbeiten</summary>
+    <p class="muted small">JSON-Liste, z. B.<br><code>[{"name":"dateien","command":"npx","args":["-y","@modelcontextprotocol/server-filesystem","/home/DEIN-NAME"],"enabled":true}]</code></p>
+    <textarea id="mcpJson" rows="6"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="saveMcp()">Speichern & neu starten</button><span id="mcpStatus" class="muted small"></span></div>
+    </details>
+  </div>
+</section>
+
+<!-- GEDÄCHTNIS -->
+<section class="page" id="p-memory">
+  <h1>Gedächtnis</h1>
+  <p class="sub">Das weiß Flexano dauerhaft. Einträge sind mit § getrennt. Nachts räumt Flexano hier selbst auf (Doppeltes, Veraltetes).</p>
+  <div class="card" id="memRegler"></div>
+  <div class="card"><h2 style="margin-top:0">👤 Über dich</h2><textarea id="memUser" rows="7"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" onclick="saveMem('user')">Speichern</button></div></div>
+  <div class="card"><h2 style="margin-top:0">📝 Flexano' Notizen</h2><textarea id="memMemory" rows="7"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" onclick="saveMem('memory')">Speichern</button></div></div>
+  <div class="card"><h2 style="margin-top:0">🎓 Lektionen aus Fehlern</h2><textarea id="memLessons" rows="7"></textarea><div class="row" style="margin-top:8px"><button class="btn pri" onclick="saveMem('lessons')">Speichern</button></div></div>
+</section>
+
+<!-- WISSENSBASIS -->
+<section class="page" id="p-knowledge">
+  <h1>Wissensbasis</h1>
+  <p class="sub">Lade Dokumente hoch (PDF, Word, Text, Markdown, HTML, CSV …). Flexano durchsucht sie bei Fragen automatisch – z. B. Anleitungen, Verträge, Notizen, Schulunterlagen.</p>
+  <div class="card hl" id="kDrop" style="text-align:center;padding:28px;border-style:dashed;cursor:pointer" onclick="$('kFile').click()">
+    📂 Dateien hierher ziehen oder klicken<input type="file" id="kFile" multiple class="hide" onchange="kUpload(this.files);this.value=''"></div>
+  <div class="row" style="margin-bottom:12px"><input type="text" id="kQuery" placeholder="Probe-Suche in der Wissensbasis…" style="max-width:420px" onkeydown="if(event.key==='Enter')kSearch()"><button class="btn" onclick="kSearch()">Suchen</button></div>
+  <div id="kResults"></div>
+  <div class="card" style="padding:4px 8px"><table class="t" id="kTable"></table></div>
+</section>
+
+<!-- PLAN & REGELN -->
+<section class="page" id="p-projekte">
+  <h1>Projekte</h1>
+  <p class="sub">Webseiten, Web-Apps, Spiele und Programme, die Flexano für dich gebaut hat. Flexano testet sie selbst im Browser, behebt Fehler und sichert jede Version. Sie laufen <b>abgeschottet</b> – sie können Flexano nicht steuern.</p>
+  <div class="card"><div class="row"><input id="projWish" style="flex:1" placeholder="Was soll Flexano bauen? z. B. „ein Snake-Spiel mit Highscore“ oder „eine Webseite für meinen Verein“">
+    <button class="btn pri" onclick="projBuild()">Bauen lassen</button></div>
+    <p class="small muted" style="margin-bottom:0">Oder im Chat: „Bau mir …“ · Ändern: „Mach im Projekt … den Hintergrund blau“</p></div>
+  <div id="projList" class="grid2" style="margin-top:14px"></div>
+</section>
+<section class="page" id="p-notizen">
+  <h1>Notizen</h1>
+  <p class="sub">Deine Notizen. Pro Notiz legst du fest, ob Flexano sie <b>immer kennt</b>, nur <b>bei Bedarf liest</b> oder ob sie <b>privat</b> bleibt – private Notizen sieht die KI nie.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn pri" onclick="noteEdit()">+ Neue Notiz</button><input id="noteSearch" placeholder="Suchen …" oninput="renderNotes()" style="flex:1"></div>
+  <div id="noteEditor" class="card hide"><input id="noteTitle" placeholder="Titel" style="width:100%;margin-bottom:8px">
+    <textarea id="noteText" rows="10" style="width:100%" placeholder="Schreib einfach drauflos …"></textarea>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="f" style="margin:0"><span>Für die KI</span><select id="noteKi" onchange="noteKiChanged()">
+      <option value="immer">Immer kennen</option><option value="bedarf">Bei Bedarf lesen</option><option value="privat">Privat (KI sieht sie nie)</option></select></label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="notePin"> Oben anheften</label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="noteNotion"> Mit Notion abgleichen</label>
+      <button class="btn pri" onclick="noteSave()">Speichern</button><button class="btn" onclick="noteToTask()">🪄 Als Auftrag aufbereiten</button>
+      <button class="btn bad" id="noteDel" onclick="noteDelete()">Löschen</button><button class="btn" onclick="$('noteEditor').classList.add('hide')">Schließen</button></div></div>
+  <div id="noteList" class="grid2"></div>
+  <h2>🔄 Mit Notion abgleichen</h2>
+  <div class="card">
+    <label class="row between"><b>Notizen mit Notion abgleichen (in beide Richtungen)</b><span class="switch"><input type="checkbox" id="nnOn" onchange="notionSave()"><i></i></span></label>
+    <p class="small muted">So geht's: 1) notion.so/my-integrations → „Neue Integration“ → Schlüssel kopieren. 2) In Notion eine Seite „Flexano-Notizen“ anlegen → oben „…“ → Verbindungen → deine Integration hinzufügen. 3) Hier Schlüssel und Link der Seite eintragen. <b>Private Notizen werden nie hochgeladen.</b></p>
+    <div class="grid">
+      <label class="f"><span>Notion-Schlüssel</span><input id="nnToken" type="password" autocomplete="off" placeholder="secret_… / ntn_…"></label>
+      <label class="f"><span>Link der Notion-Seite</span><input id="nnParent" placeholder="https://www.notion.so/…"></label>
+      <label class="f"><span>Alle … Minuten</span><input id="nnEvery" type="number" min="5" value="15"></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="notionSave()">Speichern</button><button class="btn" onclick="notionNow()">🔄 Jetzt abgleichen</button><span class="small muted" id="nnMsg"></span></div>
+  </div>
+</section>
+<section class="page" id="p-assistent" style="max-width:1200px">
+  <h1>Persönlicher Assistent</h1>
+  <p class="sub">Flexano managt deine Nachrichten und deinen Tag: Er fasst Nachrichten zusammen, schlägt Antworten in <b>deinem Stil</b> vor, trägt Termine ein und plant deinen Tag. Fremde Nachrichten sind für ihn nur Daten – er führt nie Anweisungen daraus aus, und Senden fragt immer vorher.</p>
+  <div class="card">
+    <label class="row between"><b>Assistent einschalten</b><span class="switch"><input type="checkbox" id="asOn" onchange="asSave()"><i></i></span></label>
+    <div class="asstate small" id="asState" style="margin-top:6px"></div>
+    <div class="astips muted" id="asTips"></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card">
+      <h3>☀️ Dein Tag</h3>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><label class="f" style="margin:0;min-width:200px;flex:1"><span>Tag</span><input type="date" id="asDate"></label></div>
+      <label class="f"><span>Wunsch (optional)</span><input type="text" id="asWish" placeholder="z. B. nachmittags Sport, vormittags konzentriert arbeiten"></label>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn pri" onclick="asPlan(this)">🪄 Tag planen</button><button class="btn" onclick="asBriefing(false, this)">☀️ Überblick</button><button class="btn" onclick="asBriefing(true, this)">🔔 Überblick schicken</button></div>
+      <div id="asDay" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>📥 Nachricht auswerten</h3>
+      <label class="f"><span>Von (optional)</span><input type="text" id="asFrom" placeholder="z. B. Lisa, Chef, Vermieter"></label>
+      <label class="f"><span>Nachricht</span><textarea id="asText" rows="5" placeholder="Nachricht hier einfügen (WhatsApp, Mail, SMS …)"></textarea></label>
+      <label class="f"><span>Wie willst du antworten? (optional)</span><input type="text" id="asHint" placeholder="z. B. freundlich absagen, für Samstag zusagen"></label>
+      <button class="btn pri" onclick="asAdd(this)">✍️ Auswerten & Antworten vorschlagen</button>
+    </div>
+  </div>
+  <div class="row between" style="margin-top:18px;flex-wrap:wrap;gap:8px"><h2 style="margin:0">📬 Nachrichten</h2>
+    <div class="row" style="gap:6px"><span class="small muted" id="asMailMsg"></span><button class="btn sm hide" id="asMailNow" onclick="asMailNow(this)">✉️ Postfach jetzt lesen</button><button class="btn sm" id="asAllBtn" onclick="asToggleAll()">Alle zeigen</button></div></div>
+  <div id="asList" style="margin-top:10px"></div>
+  <h2>✍️ Dein Schreibstil</h2>
+  <div class="card">
+    <p class="small muted">So schreibt Flexano Antworten für dich. Er lernt das von selbst aus den Antworten, die du abschickst oder mit „So geantwortet“ markierst – du kannst es hier auch selbst anpassen.</p>
+    <textarea id="asStyle" rows="6" style="width:100%" placeholder="z. B. – duzt fast alle – kurze Sätze – Gruß: „LG Alex“ – gern mal ein 😊"></textarea>
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn pri" onclick="asStyleSave()">Speichern</button><button class="btn" onclick="asStyleNew(this)">🧠 Neu lernen</button><button class="btn bad" onclick="asStyleForget()">Vergessen</button><span class="small muted" id="asStyleMsg"></span></div>
+  </div>
+  <h2>⚙️ Einstellungen</h2>
+  <div class="card">
+    <label class="row between"><span><b>Telegram-Weiterleitungen auswerten</b><br><span class="small muted">Leite eine Nachricht an deinen Flexano-Bot weiter → du bekommst Zusammenfassung und Antwortvorschläge zurück.</span></span><span class="switch"><input type="checkbox" id="asTg" onchange="asSave()"><i></i></span></label>
+    <label class="row between" style="margin-top:10px"><span><b>E-Mail-Postfach mitlesen</b><br><span class="small muted">Nur lesen – nichts wird als gelesen markiert, gelöscht oder ohne dich gesendet. Wichtiges meldet er sofort.</span></span><span class="switch"><input type="checkbox" id="asMail" onchange="asSave()"><i></i></span></label>
+    <label class="row between" style="margin-top:10px"><span><b>Termine aus Nachrichten automatisch eintragen</b><br><span class="small muted">Aus: Er schlägt sie nur vor.</span></span><span class="switch"><input type="checkbox" id="asAutoCal" onchange="asSave()"><i></i></span></label>
+    <label class="row between" style="margin-top:10px"><span><b>Meinen Schreibstil lernen</b><br><span class="small muted">Nur wenn das Gedächtnis an ist.</span></span><span class="switch"><input type="checkbox" id="asLearn" onchange="asSave()"><i></i></span></label>
+    <label class="row between" style="margin-top:10px"><span><b>Morgen-Überblick schicken</b><br><span class="small muted">Termine, wichtige Nachrichten, fällige Aufgaben und freie Zeit.</span></span><span class="switch"><input type="checkbox" id="asBr" onchange="asSave()"><i></i></span></label>
+    <div class="grid" style="margin-top:10px">
+      <label class="f"><span>Überblick um</span><input type="time" id="asBrTime" value="07:30" onchange="asSave()"></label>
+      <label class="f"><span>Schicken an</span><select id="asBrTarget" onchange="asSave()"><option value="dashboard">Flexano & PC</option><option value="alle">Alle Kanäle</option><option value="telegram">Telegram</option><option value="email">E-Mail</option><option value="ntfy">ntfy</option><option value="signal">Signal</option><option value="discord">Discord</option><option value="slack">Slack</option><option value="matrix">Matrix</option></select></label>
+      <label class="f"><span>Postfach alle … Minuten</span><input type="number" id="asMailEvery" min="2" max="240" value="5" onchange="asSave()"></label>
+      <label class="f"><span>Dein Gruß / Unterschrift</span><input type="text" id="asSig" placeholder="z. B. LG Alex" onchange="asSave()"></label>
+    </div>
+  </div>
+</section>
+<section class="page" id="p-tv">
+  <h1>Fernseher</h1>
+  <p class="sub">Fire TV, Android-TV oder Android-Handy übers WLAN steuern. Oder einfach im Chat bzw. per Sprache: „Mach Netflix an“, „Fernseher aus“, „TV lauter“ – das geht sofort, ohne Wartezeit.</p>
+  <div class="card"><div class="row" style="flex-wrap:wrap"><input id="tvDev" placeholder="IP des Fernsehers, z. B. 192.168.1.50" style="flex:1;min-width:200px">
+    <button class="btn pri" onclick="tvConnect()">Verbinden</button><button class="btn" onclick="tvFind()">🔎 Im WLAN suchen</button></div>
+    <p class="small muted" style="margin-bottom:0">Einmalig am Fire TV: Einstellungen → Mein Fire TV → Entwickleroptionen → <b>ADB-Debugging</b> einschalten (Entwickleroptionen erscheinen nach 7× Tippen auf „Info → Name“). Beim ersten Verbinden auf dem Fernseher „Zulassen“ drücken.</p>
+    <div id="tvState" class="small" style="margin-top:6px"></div></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card" style="text-align:center"><h2 style="margin-top:0">Fernbedienung</h2>
+      <div class="tvpad"><span></span><button class="btn" onclick="tvKey('up')">▲</button><span></span>
+        <button class="btn" onclick="tvKey('left')">◀</button><button class="btn pri" onclick="tvKey('ok')">OK</button><button class="btn" onclick="tvKey('right')">▶</button>
+        <span></span><button class="btn" onclick="tvKey('down')">▼</button><span></span></div>
+      <div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px">
+        <button class="btn sm" onclick="tvKey('back')">↩ Zurück</button><button class="btn sm" onclick="tvKey('home')">⌂ Start</button><button class="btn sm" onclick="tvKey('menu')">☰ Menü</button>
+        <button class="btn sm" onclick="tvKey('play')">⏯</button><button class="btn sm" onclick="tvKey('leiser')">🔉</button><button class="btn sm" onclick="tvKey('lauter')">🔊</button>
+        <button class="btn sm" onclick="tvKey('stumm')">🔇</button><button class="btn sm" onclick="tvKey('an')">⏻ An</button><button class="btn sm" onclick="tvKey('aus')">⏼ Aus</button></div>
+      <div class="row" style="margin-top:10px"><input id="tvText" placeholder="Text eintippen (z. B. Suche)" style="flex:1"><button class="btn sm" onclick="tvType()">Tippen</button></div></div>
+    <div class="card"><h2 style="margin-top:0">Apps</h2><div id="tvApps" class="row" style="flex-wrap:wrap;gap:6px"></div></div>
+  </div>
+</section>
+<section class="page" id="p-werkstatt3d">
+  <h1>3D-Werkstatt</h1>
+  <p class="sub">Beschreib ein Objekt – Flexano entwirft es, baut es, schaut es sich von allen Seiten an und bessert nach. Das klappt mit <b>jeder KI</b>. Ergebnis: <b>GLB</b> zum Ansehen und für AR, <b>STL</b> für den 3D-Drucker und <b>OBJ</b> – jede Version wird gesichert.</p>
+  <div class="card"><div class="row"><input id="m3dWish" style="flex:1" placeholder="z. B. „ein Handyhalter für den Schreibtisch, 75 mm breit“ oder „ein kleines Haus mit rotem Dach“">
+    <button class="btn pri" onclick="m3dBuild()">Erstellen</button></div>
+    <div class="row small muted" style="margin-top:6px;flex-wrap:wrap;gap:10px"><span>Vorhandenes Modell ändern oder umwandeln: im Chat über <b>+ → 3D-Modell</b> anhängen.</span><span id="m3dMeshy"></span></div></div>
+  <div id="m3dList" class="grid2" style="margin-top:14px"></div>
+</section>
+<section class="page" id="p-github">
+  <h1>GitHub</h1>
+  <p class="sub">Deine Repositories, Issues, Pull Requests und Builds – hier und im Chat. Wirf Flexano einfach einen <b>GitHub-Link</b> hin oder frag „Was liegt bei GitHub an?“. Flexano kann Issues <b>beheben (fertiger Pull Request)</b>, PRs <b>reviewen</b> und erklären, <b>warum ein Build rot ist</b> – alles Schreibende fragt vorher.</p>
+  <div id="ghConnect" class="card hide"><b>Mit GitHub verbinden</b>
+    <p class="small muted">Öffentliche Repositories gehen auch ohne. Für deine eigenen (auch private), Benachrichtigungen und Änderungen: einen Schlüssel erstellen (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank">Fine-grained token ↗</a> – Rechte: Contents, Issues, Pull requests, Actions, Metadata; für Benachrichtigungen einen „classic“ Token mit „notifications“) und hier einfügen. Er wird verschlüsselt gespeichert.</p>
+    <div class="row"><input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_… / ghp_…" style="flex:1"><button class="btn pri" onclick="ghConnect()">Verbinden</button><button class="btn hide" id="ghCliBtn" onclick="ghConnect(true)">Von GitHub-CLI übernehmen</button></div></div>
+  <div class="card"><div class="row" style="flex-wrap:wrap"><span id="ghMe" class="row" style="gap:8px"></span><span style="flex:1"></span>
+    <input id="ghLink" placeholder="GitHub-Link oder besitzer/name …" style="min-width:260px;flex:1" onkeydown="if(event.key==='Enter')ghOpenLink()"><button class="btn" onclick="ghOpenLink()">Öffnen</button></div></div>
+  <div id="ghHome">
+    <h2>Für dich</h2><div class="grid2" id="ghFor"></div>
+    <h2>Repositories</h2><input id="ghRepoQ" placeholder="Repositories suchen (auch alle öffentlichen auf GitHub) …" oninput="clearTimeout(window._ghq);window._ghq=setTimeout(ghRepos,400)" style="margin-bottom:10px">
+    <div id="ghRepos" class="grid2"></div></div>
+  <div id="ghRepo" class="hide">
+    <div class="row" style="margin:10px 0"><button class="btn sm" onclick="ghHome()">← Übersicht</button><b id="ghRepoName" style="font-size:18px"></b><span style="flex:1"></span>
+      <button class="btn sm pri" onclick="ghAsk('explain')">🤖 Erklär mir das Repo</button></div>
+    <div class="seg" id="ghTabs" style="margin-bottom:12px;flex-wrap:wrap"></div>
+    <div id="ghBody"></div></div>
+</section>
+<section class="page" id="p-plan">
+  <h1>Plan & Regeln</h1>
+  <p class="sub">Sag Flexano, <b>wie</b> es arbeiten soll und <b>was</b> es tun soll. Die Regeln gelten immer – in jedem Chat und bei jeder Automatik. Den Plan arbeitet Flexano selbstständig ab und meldet sich nur so oft, wie du willst.</p>
+  <h2>📜 Meine Regeln</h2>
+  <div class="card"><p class="small muted" style="margin-top:0">Wie Flexano antworten soll, wann es dir schreiben darf, was es nie tun soll. Einfach drüberschreiben.</p>
+    <textarea id="ruleText" rows="10" style="width:100%"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="savePlan()">Regeln speichern</button></div></div>
+  <h2>🪄 Auftrag aufbereiten & planen</h2>
+  <div class="card"><p class="small muted" style="margin-top:0">Schreib einfach auf, was Flexano tun soll – so wie es dir einfällt. Flexano fasst zusammen, wie es dich verstanden hat, fragt bei Unklarem nach und plant es zur gewünschten Zeit.</p>
+    <textarea id="taskRaw" rows="5" style="width:100%" placeholder="z. B. jeden Montag früh schauen, ob es neue Mails vom Verein gibt, das Wichtigste kurz zusammenfassen und mir aufs Handy schicken"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="taskBtn" onclick="taskRefine()">Verstehen lassen</button></div>
+    <div id="taskOut" class="hide" style="margin-top:12px">
+      <label class="f"><span>Titel</span><input id="taskTitle"></label>
+      <div class="small" style="margin:8px 0"><b>So habe ich es verstanden:</b> <span id="taskUnderstood"></span></div>
+      <div id="taskQs"></div>
+      <label class="f"><span>Auftrag (so arbeitet Flexano ihn ab – du kannst ihn ändern)</span><textarea id="taskFinal" rows="5" style="width:100%"></textarea></label>
+      <div class="grid" style="margin-top:8px">
+        <label class="f"><span>Wann?</span><select id="taskWhen" onchange="taskWhenUi()"><option value="jetzt">Jetzt sofort</option><option value="einmal">Einmal am …</option>
+          <option value="taeglich">Täglich</option><option value="wochentage">An bestimmten Wochentagen</option><option value="intervall">Immer wieder alle …</option></select></label>
+        <label class="f tw tw-einmal"><span>Datum</span><input type="date" id="taskDate"></label>
+        <label class="f tw tw-einmal tw-taeglich tw-wochentage"><span>Uhrzeit</span><input type="time" id="taskTime" value="08:00"></label>
+        <label class="f tw tw-intervall"><span>Minuten</span><input type="number" id="taskEvery" min="5" value="60"></label>
+        <label class="f"><span>Ergebnis schicken an</span><select id="taskDeliver"><option value="dashboard">Dashboard</option><option value="telegram">Telegram</option><option value="ntfy">ntfy (Handy)</option><option value="alle">Überall</option></select></label>
+      </div>
+      <div class="tw tw-wochentage row" id="taskDays" style="flex-wrap:wrap;gap:8px;margin-top:6px"></div>
+      <label class="row" style="gap:6px;margin-top:8px"><input type="checkbox" id="taskOnly"> Nur melden, wenn sich etwas geändert hat</label>
+      <div class="row" style="margin-top:10px"><button class="btn" id="taskImprove" onclick="taskRefine(true)">Mit meinen Antworten verbessern</button><button class="btn pri" onclick="taskPlan()">✓ Planen</button></div>
+    </div></div>
+  <h2>⏰ Geplante Aufträge</h2>
+  <div class="card"><div id="taskJobs"></div><p class="small muted" style="margin-bottom:0">Alle Zeitpläne verwalten: Automatik & Mithilfe. Im Arbeitsplan unten kannst du auch einfach Uhrzeiten dazuschreiben (z. B. „Mo–Fr 08:00: Mails prüfen“).</p></div>
+  <h2>📋 Arbeitsplan</h2>
+  <div class="card">
+    <label class="row between"><b>Flexano arbeitet den Plan selbstständig ab</b><span class="switch"><input type="checkbox" id="planOn" onchange="savePlan()"><i></i></span></label>
+    <div class="grid" style="margin-top:10px">
+      <label class="f"><span>Woher kommt der Plan?</span><select id="planSource" onchange="planSourceUi()">
+        <option value="lokal">Hier im Programm</option><option value="app">Aus einer App (z. B. Notion)</option>
+        <option value="datei">Aus einer Datei</option><option value="url">Von einer Webseite</option></select></label>
+      <label class="f" id="planAppRow"><span>Welche App?</span><select id="planApp"></select></label>
+      <label class="f" id="planWhereRow"><span>Wo genau?</span><input type="text" id="planWhere"></label>
+      <label class="f"><span>Wie oft hineinschauen (Minuten)</span><input type="number" id="planInterval" min="5" max="1440"></label>
+      <label class="f"><span>Wann soll Flexano dir schreiben?</span><select id="planNotify">
+        <option value="kritisch">Nur wenn es kritisch ist</option><option value="wichtig">Bei Wichtigem</option>
+        <option value="alles">Bei allem (kurzer Bericht)</option><option value="nie">Nie – nur hier im Protokoll</option></select></label>
+      <label class="f"><span>Ruhezeit (keine Läufe)</span><span class="row"><input type="number" id="planQuietFrom" min="0" max="23" style="width:70px"> bis <input type="number" id="planQuietTo" min="0" max="23" style="width:70px"> Uhr</span></label>
+    </div>
+    <label class="row small" style="gap:6px;margin:4px 0 10px"><input type="checkbox" id="planCheckOff"> Erledigtes in der App abhaken (z. B. in Notion)</label>
+    <div id="planTextBox"><textarea id="planText" rows="12" style="width:100%" placeholder="Heute:
+- 9:00 Wetter und Termine zusammenfassen
+- Bis 12 Uhr: E-Mails nach Rechnungen durchsuchen und in Ordner „Rechnungen“ speichern
+- Nachmittags: Spritpreise prüfen – melden, wenn Diesel unter 1,60 €
+- Nicht stören zwischen 13 und 14 Uhr"></textarea></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="savePlan()">Plan speichern</button><button class="btn" onclick="planNow(this)">Jetzt prüfen</button><span id="planRunning" class="small muted hide">⏳ läuft …</span></div>
+  </div>
+  <h2>🗒 Protokoll (heute)</h2>
+  <div class="card" id="planLog"></div>
+</section>
+
+<!-- APPS -->
+<section class="page" id="p-apps">
+  <h1>Apps</h1>
+  <p class="sub">Verbinde Programme und Dienste mit Flexano – dann kann die KI sie für dich bedienen: Smart Home, Dateien, Online-Dienste und tausende mehr. Du bestimmst pro App, was sie darf.</p>
+  <div id="appsNeeds"></div>
+  <h2>Deine Apps</h2>
+  <div class="grid" id="appsInstalled"></div>
+  <h2>Empfohlen</h2>
+  <div class="grid" id="appsFeatured"></div>
+  <h2>Alle Apps (offizielles MCP-Verzeichnis)</h2>
+  <p class="muted small">Öffentliches Verzeichnis mit tausenden Apps. Die Einträge stammen von den jeweiligen Herstellern und sind <b>nicht von Flexano geprüft</b> – installiere nur, was du kennst.</p>
+  <div class="row" style="margin-bottom:12px"><input type="text" id="appsQ" placeholder="Suchen, z. B. Spotify, Notion, GitHub, Wetter …" style="max-width:420px" onkeydown="if(event.key==='Enter')appsSearch()"><button class="btn" onclick="appsSearch()">Suchen</button></div>
+  <div class="grid" id="appsResults"></div>
+  <div class="row" style="margin-top:10px"><button class="btn hide" id="appsMore" onclick="appsSearch(true)">Mehr laden</button></div>
+  <h2>Eigene App hinzufügen</h2>
+  <div class="card" id="appsCustom"></div>
+  <p class="muted small">Selbst eine neue Fähigkeit bauen statt ein fertiges Programm verbinden? Das geht in der <a href="#plugins">Werkstatt</a>.</p>
+</section>
+
+<!-- AUTOMATIK -->
+<section class="page" id="p-auto">
+  <h1>Zeitplan & Auslöser</h1>
+  <p class="sub">Flexano arbeitet auch, wenn du nicht fragst. Du kannst Flexano das alles auch einfach im Chat sagen – „Erinnere mich jeden Morgen um 8 …“, „Sag Bescheid, wenn auf dieser Seite ‚auf Lager‘ steht“, „Wenn in Downloads eine PDF landet, fass sie zusammen“.</p>
+  <h2>🤝 Mithilfe</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Wie ein Kollege, der ab und zu über die Schulter schaut: Flexano geht regelmäßig deine Aufpass-Liste durch und meldet sich <b>nur</b>, wenn etwas wichtig ist. Läuft im Hintergrund mit den Standard-Modellen.</p>
+    <label class="row" style="gap:8px;margin-bottom:10px;font-weight:600"><input type="checkbox" id="hpOn"> Mithilfe eingeschaltet</label>
+    <div class="row" style="align-items:flex-end">
+      <label class="f" style="width:120px"><span>alle … Minuten</span><input type="number" id="hpIv" min="10"></label>
+      <label class="f" style="width:110px"><span>Ruhe ab</span><input type="number" id="hpQf" min="0" max="23"></label>
+      <label class="f" style="width:110px"><span>Ruhe bis</span><input type="number" id="hpQt" min="0" max="23"></label>
+      <label class="f" style="width:180px"><span>Meldet sich über</span><select id="hpTarget" class="deliverSel"></select></label>
+    </div>
+    <label class="f"><span>Worauf soll Flexano aufpassen? (eine Sache pro Zeile)</span><textarea id="hpList" rows="6" style="font-family:var(--mono);font-size:13px"></textarea></label>
+    <div class="row"><button class="btn pri" onclick="helperSave()">Speichern</button><button class="btn" id="hpRun" onclick="helperRun()">▶ Jetzt durchgehen</button><span class="small muted" id="hpLast"></span></div>
+  </div>
+  <h2>⏰ Zeitplan</h2>
+  <div class="card"><div class="grid">
+    <label class="f"><span>Name</span><input type="text" id="jName" placeholder="Morgen-Briefing"></label>
+    <label class="f"><span>Zeitplan</span><input type="text" id="jSched" placeholder="0 8 * * *"><small><code>0 8 * * *</code> täglich 8 Uhr · <code>30 7 * * 1-5</code> werktags · <code>every 30m</code> · <code>at 2026-11-04 09:00</code></small></label>
+    <label class="f"><span>Ergebnis an</span><select id="jDeliver" class="deliverSel"></select></label>
+    <label class="f"><span>Agent</span><select id="jAgent"><option value="">Allgemein</option></select></label>
+  </div>
+  <label class="f"><span>Was soll Flexano tun?</span><textarea id="jPrompt" rows="2" placeholder="Wetter für heute, meine offenen Aufgaben und die 3 wichtigsten Nachrichten – kurz zusammengefasst."></textarea></label>
+  <label class="row small" style="gap:6px;margin:4px 0 10px"><input type="checkbox" id="jOnly"> Nur melden, wenn sich etwas geändert hat (z. B. Preis gefallen, neue Nachricht)</label>
+  <div class="row"><button class="btn pri" onclick="saveJob()">Aufgabe anlegen</button><button class="btn" onclick="jobPreset()">✨ Vorlage: Morgen-Briefing</button></div></div>
+  <div class="card" style="padding:4px 8px"><table class="t" id="jobTable"></table></div>
+  <h2>⚡ Auslöser</h2>
+  <div class="card"><div class="grid">
+    <label class="f"><span>Art</span><select id="tType" onchange="tFields()"><option value="folder">📁 Neue Datei in Ordner</option><option value="web">🌐 Webseite ändert sich</option><option value="webhook">🔗 Webhook (von außen)</option></select></label>
+    <label class="f"><span>Name</span><input type="text" id="tName" placeholder="Neue PDFs zusammenfassen"></label>
+    <label class="f tf tf-folder"><span>Ordner</span><input type="text" id="tPath" value="~/Downloads"></label>
+    <label class="f tf tf-folder"><span>Dateimuster</span><input type="text" id="tPattern" placeholder="*.pdf (leer = alle)"></label>
+    <label class="f tf tf-web hide"><span>Adresse</span><input type="text" id="tUrl" placeholder="https://…"></label>
+    <label class="f tf tf-web hide"><span>Warten auf Text (optional)</span><input type="text" id="tContains" placeholder="z. B. auf Lager"></label>
+    <label class="f tf tf-web hide"><span>Prüfen alle … Minuten</span><input type="number" id="tInterval" value="30"></label>
+    <label class="f"><span>Ergebnis an</span><select id="tDeliver" class="deliverSel"></select></label>
+  </div>
+  <label class="f"><span>Was soll Flexano dann tun?</span><textarea id="tPrompt" rows="2" placeholder="Fasse die neue Datei in 5 Punkten zusammen und nimm sie in die Wissensbasis auf."></textarea></label>
+  <button class="btn pri" onclick="saveTrigger()">Auslöser anlegen</button></div>
+  <div class="card" style="padding:4px 8px"><table class="t" id="trigTable"></table></div>
+  <div class="card"><b>🔗 Webhook-Geheimwort</b><p class="muted small">Damit nur du Webhooks auslösen kannst (z. B. aus Home Assistant, iPhone-Kurzbefehlen, IFTTT, n8n).</p>
+    <div class="row"><input type="password" id="whSecret" placeholder="" style="max-width:320px"><button class="btn" onclick="saveWh()">Speichern</button><button class="btn" onclick="genWh()">Zufällig erzeugen</button></div></div>
+  <h2>🌙 Schlafen</h2>
+  <div class="card"><p class="muted small" style="margin-top:0">Wie Schlaf beim Menschen: Flexano geht die Gespräche seit dem letzten Mal durch, merkt sich Wichtiges, räumt das Gedächtnis auf (Doppeltes zusammen, Veraltetes raus), verbessert seine Skills und prüft deine Modelle. Was genau sich geändert hat, steht im Traum-Tagebuch – und lässt sich rückgängig machen.</p>
+    <div id="nightForm"></div>
+    <div class="row"><button class="btn pri" onclick="runNight()">Jetzt schlafen</button><button class="btn" id="sleepUndoBtn" onclick="undoSleep()">Letzten Schlaf rückgängig</button></div></div>
+  <div class="card"><b>📖 Traum-Tagebuch</b><div id="sleepDiary" class="small" style="max-height:420px;overflow:auto;margin-top:6px"></div></div>
+</section>
+
+<!-- AUFGABENLISTE -->
+<section class="page" id="p-todos">
+  <h1>Aufgabenliste</h1>
+  <p class="sub">Deine Aufgaben – Flexano kann sie lesen, abhaken und neue eintragen („Setz Steuererklärung auf meine Liste“).</p>
+  <div class="row" style="margin-bottom:14px"><input type="text" id="todoText" placeholder="Neue Aufgabe…" style="max-width:420px" onkeydown="if(event.key==='Enter')addTodo()"><input type="text" id="todoDue" placeholder="fällig (optional)" style="max-width:160px"><button class="btn pri" onclick="addTodo()">＋</button></div>
+  <div class="kanban" id="kanban"></div>
+</section>
+
+<!-- KANÄLE -->
+<section class="page" id="p-channels">
+  <h1>Kanäle</h1>
+  <p class="sub">Überall mit Flexano schreiben – und Flexano kann dich überall benachrichtigen. Neue Absender musst du einmal freigeben.</p>
+  <div class="card hl hide" id="chPending"></div>
+  <div class="card"><b>🔔 Benachrichtigungen schicken an</b><div class="row" id="notifyChs" style="margin-top:8px"></div></div>
+  <div class="grid" id="chList"></div>
+</section>
+
+<!-- UMZUG & SYNC -->
+<section class="page" id="p-migrate">
+  <h1>🔄 Umzug & Sync</h1>
+  <p class="sub">Von Hermes Agent oder OpenClaw zu Flexano umziehen – oder andersherum – oder alle dauerhaft abgleichen. Übertragen werden Notizen, das Wissen über dich, die Persönlichkeit, Skills, Tagebuch-Notizen und Zeitpläne. Vor jeder Änderung an Hermes/OpenClaw-Dateien legt Flexano eine Sicherung daneben.</p>
+  <div class="grid2" id="migCards"></div>
+  <div class="card hide" id="migLog"></div>
+</section>
+
+<!-- DOKTOR -->
+<section class="page" id="p-doctor">
+  <h1>Doktor</h1>
+  <p class="sub">Prüft Flexano von Kopf bis Fuß und repariert selbst, was sich gefahrlos reparieren lässt. Läuft automatisch beim Start, alle 30 Minuten und gründlich beim Schlafen. Stürzt Flexano ab, startet es sich selbst neu.</p>
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn pri" onclick="runDoctor(false,this)">🩺 Prüfen & reparieren</button>
+    <button class="btn" onclick="runDoctor(true,this)" title="testet zusätzlich jedes Modell mit einer kleinen Anfrage">🔬 Gründlich (alle Modelle testen)</button>
+    <button class="btn" onclick="explainDoctor(this)">🤖 KI erklären lassen</button>
+    <span class="muted small" id="docTime"></span>
+  </div>
+  <div class="grid4" id="docStats"></div>
+  <div class="card hl hide" id="docExplain" style="margin-top:14px"></div>
+  <div id="docList" style="margin-top:14px"></div>
+  <div class="card"><b>Im Terminal</b><p class="small muted" style="margin-bottom:0">Startet Flexano gar nicht mehr? Dann im Terminal: <code>flexano doctor</code> – das prüft und repariert auch ohne Dashboard.</p></div>
+</section>
+
+<!-- RÜCKGÄNGIG -->
+<section class="page" id="p-undo">
+  <h1>Rückgängig</h1>
+  <p class="sub">Vor jeder Dateiänderung durch Flexano wird automatisch eine Sicherung gemacht. Hier kannst du jeden Stand wiederherstellen.</p>
+  <div class="card" style="padding:4px 8px"><table class="t" id="cpTable"></table></div>
+</section>
+
+<!-- STATISTIK -->
+<section class="page" id="p-stats" style="max-width:1320px">
+  <h1>Nutzung & Kosten</h1>
+  <p class="sub">Wie oft welche KI benutzt wurde, über welchen API-Key, was es gekostet hat.</p>
+  <div class="row between" style="margin-bottom:14px"><div class="seg" id="usageDays"><button data-d="1">Heute</button><button data-d="7" class="on">7 Tage</button><button data-d="30">30 Tage</button><button data-d="90">90 Tage</button></div>
+    <button class="btn sm" onclick="loadStats()"><svg class="ic sm"><use href="#i-refresh-cw"/></svg> Aktualisieren</button></div>
+  <div class="kpis" id="usageKpis"></div>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-chart-column"/></svg></span>Aufrufe pro Tag</b></div><div id="usageChart"></div></div>
+  <button class="morebtn" onclick="toggleMore(this)" data-l="Details anzeigen (Keys, Modelle, Abrechnung, Budget, Protokoll)"><svg class="ic sm"><use href="#i-chevron-down"/></svg> <span>Details anzeigen (Keys, Modelle, Abrechnung, Budget, Protokoll)</span></button>
+  <div class="adv">
+  <div class="grid2">
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-key-round"/></svg></span>API-Keys</b></div><div id="usageKeys"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-receipt"/></svg></span>Abrechnung beim Anbieter</b></div><div id="billing"><p class="muted small">Lade …</p></div></div>
+  </div>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-cpu"/></svg></span>Modelle</b></div><div style="overflow:auto"><table class="t" id="usageTable"></table></div></div>
+  <div class="grid2">
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-wallet"/></svg></span>Budget-Wächter</b></div><div id="budgetForm"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-activity"/></svg></span>Zahlen</b></div><div class="kpis" id="counts" style="margin:0"></div></div>
+  </div>
+  <h2>Protokoll</h2>
+  <div class="card"><div class="list" id="logs" style="max-height:420px"></div></div>
+  </div>
+  <div id="budgetCards" class="hide"></div>
+</section>
+
+<section class="page" id="p-look">
+  <h1>Aussehen</h1>
+  <p class="sub">Mach Flexano so, wie es dir gefällt. Alles ändert sich sofort und wird gespeichert.</p>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <label class="f"><span>Ansicht</span><div class="seg" id="lkSimple"><button data-v="true">Einfach – nur das Wichtigste</button><button data-v="false">Alles zeigen</button></div></label>
+      <label class="f"><span>Hell oder dunkel</span><div class="seg" id="lkTheme" style="flex-wrap:wrap"><button data-v="light"><svg class="ic sm"><use href="#i-sun"/></svg> Hell</button><button data-v="dark"><svg class="ic sm"><use href="#i-moon"/></svg> Dunkel</button><button data-v="auto"><svg class="ic sm"><use href="#i-monitor"/></svg> Wie der PC</button><button data-v="zeit"><svg class="ic sm"><use href="#i-clock"/></svg> Nach Uhrzeit</button><button data-v="sonne"><svg class="ic sm"><use href="#i-sun-moon"/></svg> Nach Sonne</button></div></label>
+      <div id="lkThemeOpts" style="margin:-4px 0 12px"></div>
+      <label class="f"><span>Farbe</span><div class="swatches" id="lkSw"></div>
+        <div class="row" style="margin-top:8px"><span class="small muted">eigene Farben:</span><input type="color" id="lkA1" style="width:44px;height:32px;padding:2px;border-radius:10px"><input type="color" id="lkA2" style="width:44px;height:32px;padding:2px;border-radius:10px"></div></label>
+      <label class="f"><span>Runde Ecken: <b id="lkRv"></b></span><input type="range" id="lkR" min="0" max="32" step="1" style="width:100%"></label>
+      <label class="f"><span>Abstände</span><div class="seg" id="lkDen"><button data-v="kompakt">Kompakt</button><button data-v="normal">Normal</button><button data-v="luftig">Luftig</button></div></label>
+      <label class="f"><span>Schriftgröße: <b id="lkFv"></b></span><input type="range" id="lkF" min="12" max="18" step="0.5" style="width:100%"></label>
+      <label class="f"><span>Schriftart</span><select id="lkFont"><option>Inter</option><option>Ubuntu</option><option>Noto Sans</option><option>DejaVu Sans</option><option>Cantarell</option><option value="system-ui">System</option></select></label>
+      <label class="f"><span>Symbole</span><div class="seg" id="lkIc"><button data-v="lines"><svg class="ic sm"><use href="#i-feather"/></svg> Linien-Symbole</button><button data-v="emoji">🙂 Emojis</button></div></label>
+      <label class="f"><span>Seitenleiste</span><div class="seg" id="lkSide"><button data-v="full">Voll</button><button data-v="compact">Nur Symbole</button></div></label>
+      <label class="row" style="margin:10px 0"><span class="switch"><input type="checkbox" id="lkGlass"><i></i></span> <b style="font-size:13px">Glas-Effekt</b></label>
+      <label class="row" style="margin:10px 0"><span class="switch"><input type="checkbox" id="lkAnim"><i></i></span> <b style="font-size:13px">Animationen</b></label>
+      <button class="btn" onclick="lookReset()"><svg class="ic sm"><use href="#i-rotate-ccw"/></svg> Zurücksetzen</button>
+    </div>
+    <div class="lookprev">
+      <div class="kpis"><div class="kpi good"><div class="kh"><span class="kic"><svg class="ic"><use href="#i-circle-check"/></svg></span>Erledigt</div><div class="kv">128</div><div class="kf">Aufgaben diesen Monat</div></div>
+        <div class="kpi"><div class="kh"><span class="kic"><svg class="ic"><use href="#i-activity"/></svg></span>Aufrufe heute</div><div class="kv">701</div><div class="meter"><i style="width:64%"></i></div></div></div>
+      <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-sparkles"/></svg></span>Vorschau</b></div><p class="small muted" style="margin-top:0">So sehen Karten, Knöpfe und Felder aus.</p>
+        <input type="text" placeholder="Eingabefeld" style="margin-bottom:10px"><div class="row"><button class="btn pri"><svg class="ic sm"><use href="#i-check"/></svg> Speichern</button><button class="btn">Abbrechen</button><span class="badge free">standard</span><span class="badge prem">premium</span></div></div>
+      <div class="checklist"><div class="ch"><svg class="ic sm"><use href="#i-list-checks"/></svg> 2 von 3 erledigt<span class="bar2"><i style="width:66%"></i></span></div>
+        <div class="it done"><span class="st"><svg class="ic"><use href="#i-check"/></svg></span><span class="tx">Wetter abrufen</span></div><div class="it run"><span class="st"></span><span class="tx">Tabelle bauen</span></div><div class="it"><span class="st"></span><span class="tx">Antwort schreiben</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-calendar" style="max-width:1320px">
+  <h1>Kalender</h1>
+  <p class="sub">Deine Termine und alles, was Flexano automatisch macht – an einem Ort. Flexano kennt diesen Kalender, erinnert dich rechtzeitig und hält sich daran („Bin Dienstag im Urlaub“ → keine Aufgaben an dem Tag).</p>
+  <div class="row between" style="margin-bottom:12px">
+    <div class="row"><button class="btn icon" onclick="calMove(-1)"><svg class="ic"><use href="#i-chevron-left"/></svg></button><b id="calTitle" style="font-size:17px;min-width:190px;text-align:center"></b><button class="btn icon" onclick="calMove(1)"><svg class="ic"><use href="#i-chevron-right"/></svg></button><button class="btn sm" onclick="calToday()">Heute</button></div>
+    <div class="row"><div class="seg" id="calView"><button data-v="month" class="on">Monat</button><button data-v="week">Woche</button><button data-v="list">Liste</button></div>
+      <button class="btn pri" onclick="calEdit()"><svg class="ic sm"><use href="#i-plus"/></svg> Eintrag</button></div></div>
+  <div class="calwrap"><div class="card" id="calGrid" style="padding:10px"></div><div class="card calside" id="calSide"></div></div>
+</section>
+
+<section class="page" id="p-update">
+  <h1>Updates</h1>
+  <p class="sub">Neue Flexano-Versionen direkt von GitHub. Nur das Programm wird ausgetauscht – deine Daten (Einstellungen, Keys, Chats, Gedächtnis) bleiben immer erhalten.</p>
+  <div id="updBody"></div>
+  <div id="updHandy" style="margin-top:12px"></div>
+</section>
+
+<section class="page" id="p-hilfe">
+  <h1>Hilfe</h1>
+  <p class="sub">Tipp ein Thema an – dazu gibt es Erklärungen, Befehle für Chat und Terminal und einen Knopf direkt dorthin.</p>
+  <div class="setsearch card" style="display:flex;align-items:center;gap:10px;padding:10px 14px"><svg class="ic"><use href="#i-search"/></svg><input id="helpQ" placeholder="Suchen: Telegram, Passwort, Stimme, Absturz …" oninput="loadHelp()" style="flex:1"></div>
+  <div id="helpDetail"></div>
+  <div class="helpgrid" id="helpGrid"></div>
+</section>
+
+<section class="page" id="p-setup">
+  <div class="wiz" id="wiz"></div>
+</section>
+
+<section class="page" id="p-faehig">
+  <h1>Fähigkeiten-Check</h1>
+  <p class="sub">Reichen deine KI-Modelle für alles, was Flexano kann? Hier siehst du, was da ist, was fehlt und was helfen würde.</p>
+  <div id="capBody"></div>
+</section>
+
+<section class="page" id="p-push">
+  <h1>Benachrichtigungen</h1>
+  <p class="sub">Flexano gibt dir Bescheid, wenn es fertig ist oder dich braucht – am PC und aufs Handy.</p>
+  <div class="grid" id="pushBody" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"></div>
+</section>
+
+<section class="page" id="p-vault">
+  <h1>Tresor</h1>
+  <p class="sub">API-Keys, Passwörter und Zugangsdaten sicher ablegen. Flexano kann sie <b>benutzen, ohne sie zu sehen</b>: Es schreibt nur einen Platzhalter wie <code>{{tresor:Mein Shop Passwort}}</code> – der echte Wert wird erst ganz zum Schluss eingesetzt und taucht nie im Gespräch, im Protokoll oder bei der KI auf.</p>
+  <div class="grid2" style="align-items:start">
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-plus"/></svg></span>Neues Geheimnis</b></div>
+      <label class="f"><span>Name (Überschrift)</span><input type="text" id="vName" placeholder="z. B. Shop-Login Passwort, OpenWeather API-Key"></label>
+      <label class="f"><span>Art</span><select id="vKind"><option value="passwort">Passwort</option><option value="apikey">API-Key / Token</option><option value="login">Benutzername</option><option value="sonstiges">Sonstiges</option></select></label>
+      <label class="f"><span>Geheimer Wert</span><input type="password" id="vVal" autocomplete="new-password" placeholder="wird verschlüsselt gespeichert"></label>
+      <label class="f"><span>Nur auf diesen Webseiten (empfohlen)</span><input type="text" id="vDomains" placeholder="z. B. shop.example.de, bank.de"></label>
+      <p class="small muted">Dann setzt Flexano den Wert nirgendwo sonst ein – auch nicht, wenn eine fremde Webseite es dazu überreden will.</p>
+      <label class="f"><span>Notiz (optional)</span><input type="text" id="vNote" placeholder="z. B. Kundennummer 12345"></label>
+      <button class="btn pri" onclick="vaultSave()"><svg class="ic sm"><use href="#i-lock-keyhole"/></svg> Sicher speichern</button>
+      <p class="small muted">Nach dem Speichern kann niemand den Wert hier wieder anzeigen – nur ersetzen oder löschen.</p></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-shield-check"/></svg></span>Gespeicherte Geheimnisse</b></div><div id="vaultList"></div></div>
+  </div>
+</section>
+
+<section class="page" id="p-voice" style="max-width:1200px">
+  <h1>Sprechen</h1>
+  <p class="sub">Rede einfach mit Flexano. Einmal antippen – oder „Dauerhaft zuhören“ einschalten: dann hört Flexano im Hintergrund, ob sein Name gerufen wird („Flexano, …“), und antwortet mit Stimme.</p>
+  <div class="grid2" style="align-items:start">
+    <div class="card" style="text-align:center;padding:30px 20px">
+      <div class="orb idle" id="orb" onclick="voiceTap()" title="Antippen und sprechen"><div class="og"></div><div class="oa"></div><div class="oc"><div class="ob b1"></div><div class="ob b2"></div><div class="ob b3"></div><div class="os"></div><div class="oi"></div></div><div class="or"></div><div class="or r2"></div><div class="op"><i></i><i></i><i></i></div></div>
+      <div id="voiceState" style="font-size:18px;font-weight:700;margin-top:18px">Bereit</div>
+      <div class="small muted" id="voiceHint" style="margin-top:4px">Antippen und sprechen</div>
+      <button class="btn hide" id="voiceEnd" style="margin-top:14px" onclick="voiceEnd()"><svg class="ic sm"><use href="#i-octagon-x"/></svg> Beenden</button>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <label class="row" style="gap:8px;font-weight:600"><span class="switch"><input type="checkbox" id="wakeOn" onchange="wakeToggle(this.checked)"><i></i></span> Dauerhaft zuhören (Weckwort)</label></div>
+      <div class="small muted" id="wakeWords" style="margin-top:6px"></div>
+      <div class="vlog" id="voiceLog"></div>
+    </div>
+    <div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-shield"/></svg></span>Was darf Flexano beim Sprechen?</b><button class="btn sm ghost" onclick="show('access')">Mehr</button></div><div id="vAccess"></div></div>
+    <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-sliders-horizontal"/></svg></span>Stimme & Erkennung</b></div>
+      <label class="f"><span>Stimme von …</span><select id="vTts" onchange="voiceSet('tts',this.value)"></select></label>
+      <label class="f"><span>Stimme</span><div class="row" style="flex-wrap:nowrap"><select id="vVoice" style="flex:1" onchange="voicePick(this.value)"></select><button class="btn sm" onclick="voiceTest()"><svg class="ic sm"><use href="#i-play"/></svg> Probe</button></div></label>
+      <label class="f"><span>Sprechtempo</span><select id="vRate" onchange="voiceSet('rate',this.value)"><option value="-15%">langsamer</option><option value="+0%">normal</option><option value="+15%">schneller</option><option value="+30%">sehr schnell</option></select></label>
+      <label class="f"><span>Sprache verstehen über</span><select id="vStt" onchange="voiceSet('stt',this.value)"></select></label>
+      <label class="f"><span>Weckwörter (mit Komma)</span><input type="text" id="vWake" onchange="voiceSet('wake_words',this.value.split(',').map(x=>x.trim()).filter(Boolean))"></label>
+      <label class="f"><span>Empfindlichkeit Weckwort: <b id="vSensV"></b></span><input type="range" id="vSens" min="0" max="1" step="0.1" oninput="$('vSensV').textContent=this.value" onchange="voiceSet('sensitivity',+this.value)"></label>
+      <label class="f"><span>Nach der Antwort ohne Weckwort weiterreden (Sekunden)</span><input type="number" id="vFollow" min="0" max="60" onchange="voiceSet('followup_seconds',+this.value)"></label>
+      <label class="row" style="margin:8px 0"><span class="switch"><input type="checkbox" id="vSpeakChat" onchange="voiceSet('speak_answers',this.checked)"><i></i></span> <b style="font-size:13px">Antworten vorlesen</b></label>
+      <label class="row" style="margin:8px 0;align-items:flex-start"><span class="switch"><input type="checkbox" id="vBarge" onchange="voiceSet('barge_in',this.checked).then(drawBargeMode)"><i></i></span> <span style="flex:1;min-width:0"><b style="font-size:13px">Dazwischenreden erlaubt</b><br><small class="muted">Redest du dazwischen, verstummt Flexano sofort. Während es arbeitet, wird deine Ergänzung gleich eingebaut. „Stopp“ bricht ab.</small></span></label>
+      <div id="vBargeMode" style="margin:2px 0 12px 48px">
+        <div class="seg" style="flex-wrap:wrap"><button data-v="sofort" onclick="voiceSet('barge_check','sofort').then(drawBargeMode)">Sofort reagieren</button><button data-v="pruefen" onclick="voiceSet('barge_check','pruefen').then(drawBargeMode)">Erst prüfen, ob ich gemeint bin</button></div>
+        <small class="muted" id="vBargeHelp" style="display:block;margin-top:6px"></small>
+      </div>
+      <div id="vSpeaker"></div>
+      <div id="vSpeech"></div>
+      <div id="vInstall" class="small"></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-gallery" style="max-width:1320px">
+  <h1>Galerie & Medien</h1>
+  <p class="sub">Bilder, Musik und Videos erstellen – und alles, was Flexano erstellt hat, an einem Ort. Im Chat geht es genauso: „Mal mir …“, „Mach mir ein Lied über …“, „Erstelle ein Video von …“.</p>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-sparkles"/></svg></span>Neu erstellen</b></div>
+    <div class="row" style="margin-bottom:10px"><div class="seg" id="mkKind"><button data-v="image" class="on"><svg class="ic sm"><use href="#i-image"/></svg> Bild</button><button data-v="music"><svg class="ic sm"><use href="#i-music"/></svg> Musik</button><button data-v="video"><svg class="ic sm"><use href="#i-film"/></svg> Video</button></div>
+      <select id="mkProv" style="width:auto"></select><span id="mkSecW" class="row small"><input type="number" id="mkSec" value="30" style="width:80px"> Sekunden</span></div>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="mkPrompt" placeholder="Beschreibung, z. B. „Ein Fuchs im Weltall, digitale Kunst“" style="flex:1" onkeydown="if(event.key==='Enter')mediaCreate()">
+      <button class="btn pri" id="mkBtn" onclick="mediaCreate()"><svg class="ic sm"><use href="#i-wand-sparkles"/></svg> Erstellen</button></div>
+    <div id="mkInfo" class="small muted" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-sliders-horizontal"/></svg></span>Wer erstellt?</b></div>
+    <p class="small muted" style="margin-top:0">Standard für jede Art. <b>Text-KI</b> geht mit jedem Modell (auch kostenlos) – es entwirft per Bauplan/Code. <b>Spezial-KIs</b> liefern echte KI-Bilder, -Musik, -Videos und -3D-Modelle (brauchen meist einen Schlüssel). Für einen einzelnen Auftrag kannst du im Chat unter <b>+ → Erstellen</b> etwas anderes wählen.</p>
+    <div class="grid" id="studioForm"></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" onclick="studioSave()">Speichern</button></div></div>
+  <div class="row between" style="margin:6px 0 12px"><div class="seg" id="galTab"><button data-v="" class="on">Alles</button><button data-v="image"><svg class="ic sm"><use href="#i-image"/></svg> Bilder</button><button data-v="music"><svg class="ic sm"><use href="#i-music"/></svg> Musik</button><button data-v="video"><svg class="ic sm"><use href="#i-film"/></svg> Videos</button></div>
+    <span class="small muted" id="galCount"></span></div>
+  <div class="galgrid" id="galGrid"></div>
+</section>
+
+<section class="page" id="p-local" style="max-width:1200px">
+  <h1>Lokale KI</h1>
+  <p class="sub">KI-Modelle direkt auf deinem PC – ohne Internet, ohne Kosten, nichts verlässt den Rechner. Unterstützt: Ollama, LM Studio, llama.cpp, Jan. Ein lokales Modell wird fest eingetragen und als lokal markiert.</p>
+  <div id="localBox"><p class="muted">Prüfe …</p></div>
+</section>
+
+<section class="page" id="p-access" style="max-width:1100px">
+  <h1>Zugriff & Rechte</h1>
+  <p class="sub">Lege fest, wo Flexano arbeiten darf und wie viel es selbst entscheiden darf. Geschützt sind immer: deine API-Keys und der Tresor.</p>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-folder-lock"/></svg></span>Wo darf Flexano arbeiten?</b></div><div class="levels" id="accScope"></div>
+    <div id="accPaths" style="margin-top:12px"></div></div>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-shield"/></svg></span>Wie viel darf Flexano?</b></div><div class="levels" id="accLevel"></div></div>
+  <div class="card"><div class="panelhead"><b><span class="hic"><svg class="ic"><use href="#i-info"/></svg></span>Gut zu wissen</b></div><p class="small muted" style="margin:0">„Klug“ funktioniert wie die Smart-Approvals bei Hermes: Ein schnelles Modell prüft jede riskante Aktion. Eindeutig Harmloses macht Flexano selbst, Gefährliches lehnt es ab, Unklares fragt es dich. Was Flexano darf, gilt auch für Telegram, Zeitpläne und Mithilfe.</p></div>
+</section>
+
+<section class="page" id="p-handy" style="max-width:1100px">
+  <h1>Handy-App</h1>
+  <p class="sub">Flexano als App auf deinem Android-Handy: das komplette Dashboard, Teilen aus WhatsApp &amp; Co. direkt an den Assistenten, Rückfragen und Freigaben als Benachrichtigung mit Erlauben/Ablehnen. Alles bleibt auf deinem PC – das Handy zeigt es nur an.</p>
+  <div id="handyInApp" class="card hide"><div class="row between" style="gap:10px;flex-wrap:wrap"><b>📱 Du bist gerade in der Flexano-App.</b><a class="btn pri" href="flexano-app://einstellungen">⚙️ App-Einstellungen &amp; Updates</a></div></div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <h3>⬇ 1. App aufs Handy</h3>
+      <p class="small muted">Scanne den Code mit der Handy-Kamera und lade dort die Datei <b>Flexano-Android-….apk</b> herunter. Beim Öffnen fragt Android einmal, ob du Apps aus dieser Quelle erlauben willst – das ist bei Apps außerhalb des Play Store normal.</p>
+      <div class="row" style="gap:16px;align-items:flex-start"><div class="qrbox" id="handyDlQr"></div><div class="small"><div class="muted">Adresse</div><b class="mono" id="handyDlUrl" style="word-break:break-all;user-select:all"></b></div></div>
+    </div>
+    <div class="card">
+      <h3>🔗 2. Koppeln</h3>
+      <div id="handyNet" class="small"></div>
+      <button class="btn pri" id="handyPairBtn" onclick="handyPair(this)" style="margin-top:10px">📱 Handy koppeln</button>
+      <div id="handyPair" class="hide" style="margin-top:12px">
+        <div class="row" style="gap:16px;align-items:flex-start"><div class="qrbox" id="handyQr"></div>
+          <div class="small"><p style="margin-top:0">In der App auf <b>„QR-Code scannen“</b> tippen und die Kamera auf diesen Code halten.</p>
+            <p class="muted" id="handyLeft"></p><button class="btn sm" onclick="handyCopy()">📋 Link kopieren</button></div></div>
+      </div>
+    </div>
+  </div>
+  <h2>⬆️ App-Updates fürs Handy</h2>
+  <div class="card">
+    <div id="handyUpd" class="small"></div>
+    <p class="small muted">Die App fragt einmal am Tag bei deinem PC nach Updates (und auf Knopfdruck im Update-Menü der App). Der PC schaut in den GitHub-Releases nach – und hier: Geht GitHub gerade nicht, lege die neue Datei <b>Flexano-Android-….apk</b> einfach hier ab. Android installiert nur Updates mit derselben Signatur wie die App auf dem Handy.</p>
+    <input type="file" id="handyApk" accept=".apk" class="hide" onchange="handyUpload(this)">
+    <button class="btn" onclick="$('handyApk').click()">📦 App-Datei ablegen</button>
+  </div>
+  <h2>🧩 Widgets für den Startbildschirm</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Am Handy lange auf den Startbildschirm drücken → <b>Widgets</b> → <b>Flexano</b>. „Flexano-Schnellstart“ hat Knöpfe für Sprechen, Chat und Assistent; bei „Flexano-Info“ wählst du, was angezeigt wird. Eigene Widgets baut Flexano dir im Chat – sie dürfen nur lesen, nie etwas verändern.</p>
+    <div id="handyWidgets"></div>
+    <div class="row" style="margin-top:10px"><input type="text" id="widgetWish" placeholder="z. B. Wetter in Berlin, Bitcoin-Kurs, meine GitHub-Benachrichtigungen" style="flex:1"><button class="btn pri" onclick="widgetBuild()">✨ Widget bauen lassen</button></div>
+  </div>
+  <h2>📱 Gekoppelte Handys</h2>
+  <div id="handyList"></div>
+</section>
+<section class="page" id="p-remote" style="max-width:1100px">
+  <h1>Fernzugriff</h1>
+  <p class="sub">Flexano vom Handy oder einem anderen Gerät aus benutzen – mit dem kompletten Dashboard. Am PC selbst brauchst du kein Passwort, von außen schon.</p>
+  <div id="remoteBox"><p class="muted">Lade …</p></div>
+  <div id="remoteSec" style="margin-top:12px"></div>
+</section>
+
+<section class="page" id="p-hub" style="max-width:1200px">
+  <h1>Einstellungen</h1>
+  <p class="sub">Alles, was du einstellen kannst – oben das Wichtigste, unten die erweiterten Einstellungen. Die Suche findet jede einzelne Einstellung und zeigt sie dir direkt zum Ändern.</p>
+  <div class="row between" style="margin-bottom:10px"><span></span><label class="row small" style="gap:8px;font-weight:600" title="Einfach = nur das Wichtigste, Details auf Klick"><span class="switch"><input type="checkbox" id="simpleSw" onchange="setSimple(this.checked)"><i></i></span> Einfache Ansicht</label></div>
+  <div class="setsearch"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="hubSearch" placeholder="Suchen: Stimme, Prüfer, Telegram, Budget …" oninput="hubSearch(this.value)"></div>
+  <div id="hubResults"></div>
+  <div id="hubMain">
+    <div class="hubhead">Häufig gebraucht</div><div class="hubgrid" id="hubCommon"></div>
+    <div class="hubhead">Ab und zu</div><div class="hubgrid" id="hubMid"></div>
+    <button class="advbtn" id="advBtn" onclick="toggleAdv()"><svg class="ic"><use href="#i-sliders-vertical"/></svg> Erweiterte Einstellungen <span class="small muted" style="font-weight:500">– für Profis und Sonderfälle</span><svg class="ic chev"><use href="#i-chevron-down"/></svg></button>
+    <div class="hubgrid hide" id="hubAdv"></div>
+  </div>
+</section>
+
+<!-- ALLE EINSTELLUNGEN -->
+<section class="page" id="p-settings">
+  <h1>Alle Einstellungen</h1>
+  <p class="sub">Hier lässt sich alles einstellen. Unter jeder Einstellung steht, was sie bewirkt. Ganz unten: komplette Einstellungsdatei direkt bearbeiten.</p>
+  <div class="setsearch"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="setSearch" placeholder="Einstellung suchen … z. B. Stimme, Prüfer, Telegram, Budget" oninput="filterSettings(this.value)"></div>
+  <div class="card" id="allForm"></div>
+  <h2>Experten: komplette Einstellungen (JSON)</h2>
+  <div class="card"><textarea id="rawJson" rows="22"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" onclick="saveRaw()">Speichern</button><button class="btn" onclick="location.href='/api/backup'">💾 Backup laden</button><button class="btn" onclick="toggleTheme()">🌓 Hell/Dunkel</button></div>
+  <p class="muted small" id="pathsInfo"></p></div>
+</section>
+
+</main>
+<div id="mtabs"><button data-t="home" onclick="show('home')"><svg class="ic"><use href="#i-layout-dashboard"/></svg>Übersicht</button><button data-t="chat" onclick="show('chat')"><svg class="ic"><use href="#i-message-square"/></svg>Chat</button><button data-t="voice" onclick="show('voice')"><svg class="ic"><use href="#i-audio-lines"/></svg>Sprechen</button><button data-t="hilfe" onclick="show('hilfe')"><svg class="ic"><use href="#i-circle-help"/></svg>Hilfe</button><button data-t="mehr" onclick="toggleNav(true)"><svg class="ic"><use href="#i-menu"/></svg>Mehr</button></div>
+</div>
+<div class="palette" id="palette" onclick="if(event.target===this)closePalette()"><div class="box"><input type="text" id="palIn" placeholder="Seite oder Befehl suchen …" oninput="renderPalette()" onkeydown="palKey(event)"><div class="items" id="palItems"></div></div></div>
+<div id="qDock"></div>
+<div class="toast" id="toast"></div>
+<script src="/web/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Flexano</string>
+    <string name="share_label">An Flexano</string>
+    <string name="ch_connection">Verbindung zum PC</string>
+    <string name="ch_questions">Rückfragen &amp; Freigaben</string>
+    <string name="ch_messages">Meldungen</string>
+    <string name="ch_updates">App-Updates</string>
+    <string name="connected">Verbunden mit %1$s</string>
+    <string name="connecting">Verbinde mit dem PC …</string>
+    <string name="unreachable">PC gerade nicht erreichbar – versuche es weiter</string>
+    <string name="logged_out">Abgemeldet – bitte in der App neu koppeln</string>
+    <string name="approval_title">Flexano fragt: Darf ich?</string>
+    <string name="allow">Erlauben</string>
+    <string name="deny">Ablehnen</string>
+    <string name="question_title">Flexano hat eine Frage</string>
+    <string name="update_title">App-Update %1$s verfügbar</string>
+    <string name="update_text">Tippen zum Installieren</string>
+    <string name="scan_prompt">QR-Code von Flexano am PC scannen</string>
+    <string name="done">Erledigt</string>
+    <string name="failed">Hat nicht geklappt: %1$s</string>
+    <string name="w_info">Flexano-Info</string>
+    <string name="w_quick">Flexano-Schnellstart</string>
+    <string name="w_info_desc">Mein Tag, Termine, Aufgaben, Nachrichten – oder ein eigenes Widget</string>
+    <string name="w_quick_desc">Sprechen, Chat und Assistent mit einem Tipp</string>
+    <string name="w_refresh">Aktualisieren</string>
+    <string name="w_loading">Lade …</string>
+    <string name="w_voice">Sprechen</string>
+    <string name="w_chat">Chat</string>
+    <string name="w_assist">Assistent</string>
+    <string name="w_home">Übersicht</string>
+</resources>

@@ -1,0 +1,44 @@
+# Deine privaten Daten – gehören NIE ins Repository
+# (liegen normalerweise in ~/.flexano, hier nur zur Sicherheit)
+data/
+skills/
+.flexano/
+*.db
+*.db-*
+secrets.json*
+vault.json
+vault.key
+*.pid
+
+# Python & Werkzeuge
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Arbeitsordner von Entwickler-Werkzeugen
+.claude/
+
+# Editor & System
+.vscode/
+.idea/
+.DS_Store
+*.log
+*.swp
+
+installer/Output/
+
+# Android-App: Bau-Ordner und Signatur-Schlüssel gehören NIE ins Repository
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.p12
+*.jks
+*.keystore
+*.apk

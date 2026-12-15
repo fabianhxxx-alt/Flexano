@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flexano"
+description = "Flexano – dein persönlicher KI-Agent für den PC als eigenes Programm (Sprechen, Telegram, PC-Steuerung, lernt dazu; Deutsch und Englisch)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "The Flexano Authors"}]
+
+[project.urls]
+Homepage = "https://github.com/fabianhxxx-alt/Flexano"
+Issues = "https://github.com/fabianhxxx-alt/Flexano/issues"
+dynamic = ["version", "dependencies"]
+
+[project.scripts]
+flexano = "flexano.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "flexano.__version__" }
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["flexano*"]
+
+[tool.setuptools.package-data]
+flexano = ["web/**/*", "starter_skills/**/*"]
+"flexano.i18n" = ["*.json"]

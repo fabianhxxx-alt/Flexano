@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">To Flexano</string>
+    <string name="ch_connection">Connection to PC</string>
+    <string name="ch_questions">Questions &amp; approvals</string>
+    <string name="ch_messages">Messages</string>
+    <string name="ch_updates">App updates</string>
+    <string name="connected">Connected to %1$s</string>
+    <string name="connecting">Connecting to the PC …</string>
+    <string name="unreachable">PC not reachable right now – retrying</string>
+    <string name="logged_out">Signed out – please pair again in the app</string>
+    <string name="approval_title">Flexano asks: may I?</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+    <string name="question_title">Flexano has a question</string>
+    <string name="update_title">App update %1$s available</string>
+    <string name="update_text">Tap to install</string>
+    <string name="scan_prompt">Scan the QR code shown by Flexano on your PC</string>
+    <string name="done">Done</string>
+    <string name="failed">Didn\'t work: %1$s</string>
+    <string name="w_info">Flexano info</string>
+    <string name="w_quick">Flexano quick start</string>
+    <string name="w_info_desc">My day, appointments, tasks, messages – or your own widget</string>
+    <string name="w_quick_desc">Talk, chat and assistant with one tap</string>
+    <string name="w_refresh">Refresh</string>
+    <string name="w_loading">Loading …</string>
+    <string name="w_voice">Talk</string>
+    <string name="w_chat">Chat</string>
+    <string name="w_assist">Assistant</string>
+    <string name="w_home">Overview</string>
+</resources>

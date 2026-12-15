@@ -1,0 +1,110 @@
+# Automatischer Test auf echten Linux-, Windows- und Mac-Rechnern (GitHub stellt sie bereit).
+# Installiert Flexano mit dem normalen Installer, startet es, prüft das Dashboard und beendet es wieder.
+name: Test (Linux, Windows, macOS)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      CI: "true"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installieren (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: ./install.sh < /dev/null
+
+      - name: Installieren (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+
+      - name: Kurztest (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: .venv/bin/python -X utf8 tools/ci_smoke.py
+
+      - name: Kurztest (Windows)
+        if: runner.os == 'Windows'
+        run: .venv\Scripts\python.exe -X utf8 tools\ci_smoke.py
+
+      - name: Sicherheits-Tests (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: .venv/bin/python -m pip install -q pytest && .venv/bin/python -X utf8 -m pytest tests -q
+
+      - name: Sicherheits-Tests (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          .venv\Scripts\python.exe -m pip install -q pytest
+          .venv\Scripts\python.exe -X utf8 -m pytest tests -q
+
+      - name: Befehl „flexano“ vorhanden
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then test -f "$LOCALAPPDATA/Flexano/bin/flexano.cmd"; else test -x "$HOME/.local/bin/flexano"; fi
+
+  update:
+    # Echtes Update von der letzten fertigen Version auf den neuesten Stand – und wieder zurück
+    name: Update ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      CI: "true"
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ältere Version auschecken
+        id: base
+        shell: bash
+        run: |
+          cp tools/ci_update.py "$RUNNER_TEMP/ci_update.py"
+          # neueste fertige Version, die älter als dieser Stand ist – ab 1.2.0 (erste Version mit Windows/Mac)
+          BASE=$(git tag --list 'v*' --sort=-v:refname | while read t; do
+            [ "$(git rev-parse "$t^{commit}")" = "$(git rev-parse HEAD)" ] && continue
+            printf '%s\n1.2.0\n' "${t#v}" | sort -V -C && [ "${t#v}" != "1.2.0" ] && break
+            echo "$t"; break; done)
+          if [ -z "$BASE" ]; then echo "Keine ältere Version ab 1.2.0 – Test übersprungen."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "Ältere Version: $BASE"
+          git checkout -q "$BASE"
+      - name: Installieren (Linux/macOS)
+        if: runner.os != 'Windows' && steps.base.outputs.skip != '1'
+        run: ./install.sh < /dev/null
+      - name: Installieren (Windows)
+        if: runner.os == 'Windows' && steps.base.outputs.skip != '1'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+      - name: Update-Test (Linux/macOS)
+        if: runner.os != 'Windows' && steps.base.outputs.skip != '1'
+        env:
+          FLEXANO_ROOT: ${{ github.workspace }}
+        run: .venv/bin/python -X utf8 "$RUNNER_TEMP/ci_update.py"
+      - name: Update-Test (Windows)
+        if: runner.os == 'Windows' && steps.base.outputs.skip != '1'
+        env:
+          FLEXANO_ROOT: ${{ github.workspace }}
+        run: .venv\Scripts\python.exe -X utf8 "$env:RUNNER_TEMP\ci_update.py"

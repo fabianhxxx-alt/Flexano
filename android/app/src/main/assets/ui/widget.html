@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Widget wählen</title><link rel="stylesheet" href="app.css">
+<style>.wl{display:grid;gap:8px}.wi{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;font-weight:600}
+.wi .e{font-size:22px;width:30px;text-align:center}.wi small{display:block;font-weight:400;color:var(--muted)}.wi.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc-soft)}</style></head>
+<body><main>
+  <div class="brand"><div class="logo"></div><b data-t>Was soll das Widget zeigen?</b></div>
+  <div class="wl" id="list"></div>
+  <div id="m" class="msg hide"></div>
+  <p class="small muted" data-t>Eigene Widgets lässt du dir in Flexano bauen: im Chat z. B. „Bau mir ein Widget mit dem Wetter in Berlin“.</p>
+  <button class="btn wide" onclick="app.cancel()" data-t>Abbrechen</button>
+</main>
+<script src="ui.js"></script>
+<script>
+window.EN_TEXT = { "Was soll das Widget zeigen?": "What should the widget show?", "Abbrechen": "Cancel", "eigenes Widget": "your own widget", "fertig": "built-in",
+  "Eigene Widgets lässt du dir in Flexano bauen: im Chat z. B. „Bau mir ein Widget mit dem Wetter in Berlin“.": "Have your own widgets built in Flexano: in the chat e.g. “Build me a widget with the weather in Berlin”.",
+  "Mein Tag": "My day", "Termine": "Appointments", "Aufgaben": "Tasks", "Nachrichten": "Messages" };
+const BUILTIN = [{ key: "tag", title: "Mein Tag", icon: "☀️" }, { key: "termine", title: "Termine", icon: "📅" }, { key: "aufgaben", title: "Aufgaben", icon: "✅" }, { key: "nachrichten", title: "Nachrichten", icon: "📬" }];
+const cur = app ? app.current() : "tag";
+function draw(items) {
+  $("list").innerHTML = items.map((w) => `<div class="wi${w.key === cur ? " on" : ""}" onclick="app.pick('${esc(w.key)}')"><span class="e">${esc(w.icon || "✨")}</span><span>${esc(t(w.title))}<small>${w.custom ? t("eigenes Widget") : t("fertig")}</small></span></div>`).join("");
+}
+draw(BUILTIN);
+window.onApp = (ev, d) => {
+  if (ev !== "list") return;
+  if (d.error) { msg("m", "info", d.error); return; }
+  draw(d.items || BUILTIN);
+};
+if (app) app.load();
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flexano App</title><link rel="stylesheet" href="app.css"></head>
+<body><main>
+  <div class="row between"><div class="brand" style="margin:6px 0"><div class="logo"></div><b data-t>App-Einstellungen</b></div>
+    <button class="btn" onclick="app.openDashboard()" data-t>Zurück</button></div>
+
+  <h2>⬆️ <span data-t>Updates</span></h2>
+  <div class="card">
+    <div class="kv"><span data-t>Diese App</span><span id="ver">–</span></div>
+    <div class="kv"><span data-t>Flexano am PC</span><span id="pcver">–</span></div>
+    <div id="upd" class="msg hide"></div>
+    <div id="notes" class="pre hide" style="margin-top:8px"></div>
+    <div class="bar hide" id="bar"><i id="barI"></i></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri" id="checkBtn" onclick="check()" data-t>Nach Updates suchen</button>
+      <button class="btn pri hide" id="instBtn" onclick="install()" data-t>Jetzt installieren</button>
+    </div>
+    <p class="small muted" data-t>Updates kommen von den offiziellen Flexano-Releases auf GitHub (über deinen PC). Android installiert nur Updates mit derselben Signatur – fremde Dateien werden abgelehnt. Die App sucht auch selbst einmal am Tag.</p>
+  </div>
+
+  <h2>🔔 <span data-t>Benachrichtigungen</span></h2>
+  <div class="card">
+    <label class="row between"><span><b data-t>Rückfragen, Freigaben & Meldungen</b><br><span class="small muted" data-t>„Darf ich das senden?“ mit Erlauben/Ablehnen, wichtige Mails, Morgen-Überblick, fertige Aufgaben.</span></span>
+      <span class="switch"><input type="checkbox" id="push" onchange="app.setPush(this.checked)"><i></i></span></label>
+    <div id="notifWarn" class="msg err hide"></div>
+    <div id="battWarn" class="msg info hide"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" onclick="app.notifSettings()" data-t>Android-Einstellungen</button>
+      <button class="btn hide" id="battBtn" onclick="app.battery()" data-t>Immer verbunden bleiben</button>
+    </div>
+  </div>
+
+  <h2>💻 <span data-t>Verbindung</span></h2>
+  <div class="card">
+    <div class="kv"><span data-t>PC</span><span id="name">–</span></div>
+    <div class="kv"><span data-t>Im WLAN</span><span id="lan">–</span></div>
+    <div class="kv"><span data-t>Privates Netz</span><span id="vpn">–</span></div>
+    <div class="kv"><span data-t>Unterwegs (Tunnel)</span><span id="tunnel">–</span></div>
+    <div class="kv"><span data-t>Dieses Handy</span><span id="dev">–</span></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" onclick="app.openDashboard()" data-t>Dashboard öffnen</button>
+      <button class="btn bad" onclick="unpair()" data-t>Entkoppeln</button>
+    </div>
+  </div>
+
+  <h2>ℹ️ <span data-t>Über die App</span></h2>
+  <div class="card small">
+    <p style="margin-top:0" data-t>Flexano ist freie Software. Die App nutzt OkHttp, ZXing / zxing-android-embedded, AndroidX und Kotlin (jeweils Apache-Lizenz 2.0) sowie Lucide-Symbole (ISC).</p>
+    <button class="btn" onclick="app.openUrl('https://github.com/fabianhxxx-alt/Flexano')" data-t>Projekt auf GitHub</button>
+  </div>
+  <div id="confirm" class="hide" style="position:fixed;inset:0;background:rgba(10,12,20,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div class="card" style="max-width:420px;width:100%"><b data-t>Wirklich entkoppeln?</b><p class="small muted" data-t>Die App vergisst die Verbindung. Zum Wiederverbinden am PC einen neuen QR-Code zeigen.</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" onclick="$('confirm').classList.add('hide')" data-t>Abbrechen</button><button class="btn pri" style="background:linear-gradient(135deg,#ef4444,#dc2626)" onclick="app.unpair()" data-t>Ja, entkoppeln</button></div></div>
+  </div>
+</main>
+<script src="ui.js"></script>
+<script>
+window.EN_TEXT = {
+  "App-Einstellungen": "App settings", "Zurück": "Back", "Updates": "Updates", "Diese App": "This app", "Flexano am PC": "Flexano on the PC",
+  "Nach Updates suchen": "Check for updates", "Jetzt installieren": "Install now",
+  "Updates kommen von den offiziellen Flexano-Releases auf GitHub (über deinen PC). Android installiert nur Updates mit derselben Signatur – fremde Dateien werden abgelehnt. Die App sucht auch selbst einmal am Tag.": "Updates come from the official Flexano releases on GitHub (via your PC). Android only installs updates with the same signature – other files are rejected. The app also checks once a day by itself.",
+  "Benachrichtigungen": "Notifications", "Rückfragen, Freigaben & Meldungen": "Questions, approvals & messages",
+  "„Darf ich das senden?“ mit Erlauben/Ablehnen, wichtige Mails, Morgen-Überblick, fertige Aufgaben.": "“May I send this?” with Allow/Deny, important mails, morning overview, finished tasks.",
+  "Android-Einstellungen": "Android settings", "Immer verbunden bleiben": "Always stay connected", "Verbindung": "Connection", "PC": "PC", "Im WLAN": "On Wi-Fi",
+  "Unterwegs (Tunnel)": "On the go (tunnel)", "Privates Netz": "Private network", "Dieses Handy": "This phone", "Dashboard öffnen": "Open dashboard", "Entkoppeln": "Unpair", "Über die App": "About the app",
+  "Flexano ist freie Software. Die App nutzt OkHttp, ZXing / zxing-android-embedded, AndroidX und Kotlin (jeweils Apache-Lizenz 2.0) sowie Lucide-Symbole (ISC).": "Flexano is free software. The app uses OkHttp, ZXing / zxing-android-embedded, AndroidX and Kotlin (each Apache License 2.0) and Lucide icons (ISC).",
+  "Projekt auf GitHub": "Project on GitHub", "Wirklich entkoppeln?": "Really unpair?", "Abbrechen": "Cancel", "Ja, entkoppeln": "Yes, unpair",
+  "Die App vergisst die Verbindung. Zum Wiederverbinden am PC einen neuen QR-Code zeigen.": "The app forgets the connection. To reconnect, show a new QR code on the PC.",
+  "aus": "off", "Suche …": "Checking …", "Du hast die neueste Version": "You have the latest version", "Neu: Version": "New: version",
+  "Lade …": "Downloading …", "Erlaube einmal „Apps aus dieser Quelle“, dann nochmal auf „Jetzt installieren“ tippen.": "Allow “apps from this source” once, then tap “Install now” again.",
+  "Benachrichtigungen sind in Android ausgeschaltet – tippe auf „Android-Einstellungen“.": "Notifications are turned off in Android – tap “Android settings”.",
+  "Damit Freigaben sofort ankommen, erlaube Flexano, im Hintergrund verbunden zu bleiben.": "So approvals arrive instantly, allow Flexano to stay connected in the background.",
+  "Installation gestartet – bestätige sie in Android.": "Installation started – confirm it in Android.",
+};
+let ST = {};
+function render(s) {
+  ST = s;
+  $("ver").textContent = s.version; $("pcver").textContent = s.pcVersion || "–"; $("name").textContent = s.name;
+  $("lan").textContent = s.lan || t("aus"); $("tunnel").textContent = s.tunnel || t("aus"); $("vpn").textContent = s.vpn || t("aus"); $("dev").textContent = s.device;
+  $("push").checked = s.push;
+  $("notifWarn").textContent = t("Benachrichtigungen sind in Android ausgeschaltet – tippe auf „Android-Einstellungen“."); $("notifWarn").classList.toggle("hide", !s.push || s.notif);
+  $("battWarn").textContent = t("Damit Freigaben sofort ankommen, erlaube Flexano, im Hintergrund verbunden zu bleiben."); $("battWarn").classList.toggle("hide", !s.push || s.battery);
+  $("battBtn").classList.toggle("hide", !s.push || s.battery);
+}
+function check() { $("checkBtn").disabled = true; $("checkBtn").innerHTML = `<span class="spin"></span> ${t("Suche …")}`; msg("upd", "", ""); app.checkUpdate(); }
+function install() { $("instBtn").disabled = true; $("instBtn").innerHTML = `<span class="spin"></span> ${t("Lade …")}`; $("bar").classList.remove("hide"); app.installUpdate(); }
+function unpair() { $("confirm").classList.remove("hide"); }
+function resetCheck() { $("checkBtn").disabled = false; $("checkBtn").textContent = t("Nach Updates suchen"); }
+window.onApp = (ev, d) => {
+  if (ev === "state") render(d);
+  if (ev === "update") {
+    resetCheck();
+    if (d.current) msg("upd", "ok", "✓ " + t("Du hast die neueste Version") + " (" + d.version + ")");
+    else { msg("upd", "info", "✨ " + t("Neu: Version") + " " + d.version + (d.size ? ` · ${(d.size / 1048576).toFixed(1)} MB` : ""));
+      if (d.notes) { $("notes").textContent = d.notes; $("notes").classList.remove("hide"); } $("instBtn").classList.remove("hide");
+      if (AUTO) install(); }
+  }
+  if (ev === "updateError") { resetCheck(); $("instBtn").disabled = false; $("instBtn").textContent = t("Jetzt installieren"); msg("upd", "err", d.msg); }
+  if (ev === "updateProgress") $("barI").style.width = d.p + "%";
+  if (ev === "updateReady") { $("instBtn").disabled = false; $("instBtn").textContent = t("Jetzt installieren");
+    msg("upd", d.started ? "ok" : "info", d.started ? t("Installation gestartet – bestätige sie in Android.") : t("Erlaube einmal „Apps aus dieser Quelle“, dann nochmal auf „Jetzt installieren“ tippen.")); }
+};
+if (app) render(JSON.parse(app.state()));
+// Vom Update-Knopf (Updates-Seite) oder aus der Benachrichtigung: gleich suchen und installieren
+const AUTO = new URLSearchParams(location.search).get("auto") === "1";
+if (AUTO && app) check();
+</script>
+</body></html>

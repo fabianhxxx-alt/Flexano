@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:background="@drawable/widget_bg" android:padding="6dp">
+    <LinearLayout android:id="@+id/q_voice" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_btn_bg">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_w_mic" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:text="@string/w_voice" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/q_chat" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_btn_bg">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_w_chat" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:text="@string/w_chat" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/q_assist" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_btn_bg">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_w_assist" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:text="@string/w_assist" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/q_home" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:layout_margin="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/widget_btn_bg">
+        <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_w_home" android:contentDescription="@null" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+            android:textSize="12sp" android:textColor="@color/w_text" android:maxLines="1" android:text="@string/w_home" />
+    </LinearLayout>
+</LinearLayout>
