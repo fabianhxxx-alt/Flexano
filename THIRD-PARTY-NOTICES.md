@@ -21,6 +21,10 @@ Wird nicht mitgeliefert, sondern bei Bedarf geladen:
 - Python selbst (PSF-Lizenz) – das Windows-Setup lädt es bei Bedarf von python.org
 - Chromium für Playwright (BSD u. a.) – wird bei Bedarf von Playwright geladen
 - Optionale Stimmen und Modelle (z. B. Piper-Stimmen, Edge-Stimmen) – lädt jeder Nutzer selbst, mit den Bedingungen des jeweiligen Anbieters
+- Optionale Sprachpakete, nur auf Knopfdruck installiert und nicht mitgeliefert: `faster-whisper` (MIT), `piper-tts`
+  (neuere Versionen GPL 3.0; jede Piper-Stimme hat ihre eigene Lizenz, siehe Hugging Face `rhasspy/piper-voices`) und `edge-tts`
+  (LGPL 3.0; nutzt einen inoffiziellen Microsoft-Dienst – nur für den privaten Gebrauch gedacht, in kommerziellen Angeboten
+  stattdessen eine andere Stimme verwenden)
 
 ## Marken
 

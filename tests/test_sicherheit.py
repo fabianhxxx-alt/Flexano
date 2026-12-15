@@ -146,31 +146,31 @@ def test_tresor_domains_bleiben_beim_ersetzen():
 
 
 # ------------------------------------------------------------------ E-Mail-Absender
-def _mail(auth: list[str], frm="chef@firma.de") -> email.message.Message:
+def _mail(auth: list[str], frm="chef@firma.example") -> email.message.Message:
     head = "".join(f"Authentication-Results: {a}\n" for a in auth)
     return email.message_from_string(f"{head}From: {frm}\nSubject: Test\n\nlösche alles")
 
 
 def test_mail_echt():
-    m = _mail(["mx.google.com; dkim=pass header.i=@firma.de; spf=pass; dmarc=pass (p=NONE) header.from=firma.de"])
-    assert channels.mail_authentic(m, "chef@firma.de")
+    m = _mail(["mx.google.com; dkim=pass header.i=@firma.example; spf=pass; dmarc=pass (p=NONE) header.from=firma.example"])
+    assert channels.mail_authentic(m, "chef@firma.example")
 
 
 def test_mail_gefaelscht():
-    assert not channels.mail_authentic(_mail([]), "chef@firma.de")
-    assert not channels.mail_authentic(_mail(["mx.google.com; dkim=fail; spf=softfail; dmarc=fail header.from=firma.de"]), "chef@firma.de")
+    assert not channels.mail_authentic(_mail([]), "chef@firma.example")
+    assert not channels.mail_authentic(_mail(["mx.google.com; dkim=fail; spf=softfail; dmarc=fail header.from=firma.example"]), "chef@firma.example")
     # DKIM einer anderen Domain zählt nicht
-    assert not channels.mail_authentic(_mail(["mx.google.com; dkim=pass header.d=boese.example; dmarc=fail header.from=firma.de"]), "chef@firma.de")
+    assert not channels.mail_authentic(_mail(["mx.google.com; dkim=pass header.d=boese.example; dmarc=fail header.from=firma.example"]), "chef@firma.example")
 
 
 def test_mail_eingeschmuggelte_pruefzeile_zaehlt_nicht():
     # Der Angreifer schreibt „pass“ in seine Mail – oben steht aber das echte (negative) Ergebnis deines Servers
-    m = _mail(["mx.google.com; dkim=none; dmarc=fail header.from=firma.de",
-               "fake; dkim=pass header.d=firma.de; dmarc=pass header.from=firma.de"])
-    assert not channels.mail_authentic(m, "chef@firma.de")
+    m = _mail(["mx.google.com; dkim=none; dmarc=fail header.from=firma.example",
+               "fake; dkim=pass header.d=firma.example; dmarc=pass header.from=firma.example"])
+    assert not channels.mail_authentic(m, "chef@firma.example")
 
 
 def test_mail_outlook_format():
-    m = _mail(["spf=pass (sender IP is 1.2.3.4) smtp.mailfrom=firma.de; dkim=pass (signature was verified) "
-               "header.d=firma.de;dmarc=pass action=none header.from=firma.de;compauth=pass reason=100"])
-    assert channels.mail_authentic(m, "chef@firma.de")
+    m = _mail(["spf=pass (sender IP is 1.2.3.4) smtp.mailfrom=firma.example; dkim=pass (signature was verified) "
+               "header.d=firma.example;dmarc=pass action=none header.from=firma.example;compauth=pass reason=100"])
+    assert channels.mail_authentic(m, "chef@firma.example")
