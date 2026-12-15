@@ -111,3 +111,23 @@ def test_fork_darf_unsigniert(monkeypatch):
     info = {"repo": "jemand/mein-fork", "available": True, "error": ""}
     updater._signed_list(info, "v9.9.9", {"tag_name": "v9.9.9", "assets": []})
     assert info["available"] and not info["error"]
+
+
+def test_git_archiv_ohne_zeilenende_umwandlung(tmp_path, monkeypatch):
+    """Windows mit core.autocrlf=true: die Prüfung muss trotzdem die Original-Dateien (wie auf GitHub) sehen."""
+    import shutil as _sh
+    import subprocess as _sp
+    if not _sh.which("git"):
+        pytest.skip("kein git")
+
+    def g(*a):
+        return _sp.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=tmp_path, check=True, capture_output=True).stdout
+    g("init", "-q")
+    (tmp_path / "a.txt").write_bytes(b"zeile1\nzeile2\n")
+    g("add", "-A")
+    g("commit", "-q", "-m", "x")
+    g("tag", "v1.0.0")
+    g("config", "core.autocrlf", "true")
+    expect = signatur.from_tar(g("-c", "core.autocrlf=false", "archive", "--format=tar", "v1.0.0"))
+    monkeypatch.setattr(updater, "ROOT", tmp_path)
+    updater._verify_git("v1.0.0", expect)  # darf nicht abgelehnt werden

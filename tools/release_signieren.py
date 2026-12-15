@@ -31,7 +31,9 @@ def main() -> int:
     if pub != signatur.PUBLIC_KEY:
         print("Dieser Schlüssel passt nicht zum öffentlichen Schlüssel in flexano/signatur.py – abgebrochen.")
         return 1
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", tag], capture_output=True, check=True).stdout
+    # ohne Zeilenende-Umwandlung (Windows: core.autocrlf) – genau wie der Download von GitHub
+    tar = subprocess.run(["git", "-C", str(ROOT), "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar", tag],
+                         capture_output=True, check=True).stdout
     manifest = signatur.render(signatur.from_tar(tar)).encode("utf-8")
     sig = base64.b64encode(key.sign(manifest))
     assert signatur.verify(manifest, sig)

@@ -320,7 +320,9 @@ def _check_files(expected: dict, actual: dict) -> None:
 
 def _verify_git(target: str, expected: dict) -> None:
     from . import signatur
-    r = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", target], capture_output=True, timeout=180)
+    # ohne Zeilenende-Umwandlung (Windows: core.autocrlf), damit die Dateien genau denen auf GitHub entsprechen
+    r = subprocess.run(["git", "-C", str(ROOT), "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar", target],
+                       capture_output=True, timeout=180)
     if r.returncode:
         raise RuntimeError((r.stderr or b"").decode("utf-8", "replace")[:300])
     _check_files(expected, signatur.from_tar(r.stdout))
