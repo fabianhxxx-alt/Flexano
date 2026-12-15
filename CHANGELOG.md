@@ -13,6 +13,25 @@ Schlafen, Apps) und einen Kurztest für Windows, Mac und Linux – auch für das
 - Die Handy-App ist eine neue App (`app.flexano`) – einmal installieren und neu koppeln
 - Weckwort: „Flexano“
 
+**Sicherer**
+- **Signierte Updates:** Fertige Versionen werden nur eingespielt, wenn sie mit dem Flexano-Schlüssel unterschrieben sind
+  und jede Datei dazu passt – sonst wird nichts verändert
+- **Feste, geprüfte Paketversionen** (`constraints.txt`) bei Installation und Update
+- **Modus „Voll“ endet nach 24 Stunden** von selbst und wird wieder „Klug“ (einstellbar, 0 = nie)
+- **Tresor-Schlüssel im Schlüsselbund** des Betriebssystems (Einstellungen → Sicherheit, Umzug automatisch)
+
+**Zuverlässiger**
+- **Abgefangene Fehler** werden gemerkt und im Doktor angezeigt, statt still zu verschwinden
+- Video-Funktion lädt das fehlende Playwright-FFmpeg bei Bedarf selbst nach
+- Behoben: Die Programmliste („Installierte Programme“) war nicht erreichbar; ein Bearbeiten-Befehl in der
+  Medien-Werkstatt lief unter Python 3.10/3.11 nicht
+- Installer: Symbole werden übersprungen, wenn der Ordner fehlt (statt Abbruch)
+
+**Für Mitmachende**
+- Code-Prüfung mit ruff auf GitHub, Server und Dashboard in übersichtliche Bereiche aufgeteilt
+  (`flexano/routen/`, `flexano/web/js/`), Anleitung in [CONTRIBUTING.md](CONTRIBUTING.md)
+- README: Kosten, Lizenz und Haftung; Lizenzen aller Bestandteile geprüft (alle frei, auch kommerziell)
+
 ## 1.9.18 – Aufgeräumt (gleiche Funktion, weniger Ballast)
 - Ungenutzten Code entfernt (3 alte Funktionen, 9 unbenutzte Imports, 28 Übersetzungen, die nirgends mehr vorkommen) –
   an der Funktion ändert sich nichts (alle Tests, Oberflächen- und Doktor-Prüfungen wie vorher)

@@ -73,7 +73,8 @@ $VPy = Join-Path $Dir ".venv\Scripts\python.exe"
 $VPyw = Join-Path $Dir ".venv\Scripts\pythonw.exe"
 & $VPy -m pip install -q --upgrade pip 2>$null | Out-Null
 Say "Lade Pakete (beim ersten Mal 1-3 Minuten) ..."
-& $VPy -m pip install -q -r requirements.txt
+$Cons = @(); if (Test-Path "constraints.txt") { $Cons = @("-c", "constraints.txt") }  # feste, geprüfte Paketversionen
+& $VPy -m pip install -q -r requirements.txt @Cons
 if ($LASTEXITCODE -ne 0) { Say "X Pakete konnten nicht installiert werden." "Red"; exit 1 }
 # Flexano selbst in der Umgebung bekannt machen (wie „pip install -e .“)
 $Site = & $VPy -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
@@ -95,10 +96,9 @@ Say "OK Befehl 'flexano' eingerichtet" "Green"
 # 4) Symbole im Startmenü und auf dem Desktop
 $Ico = Join-Path $Dir "flexano\web\brand\flexano.ico"
 $Shell = New-Object -ComObject WScript.Shell
-$Targets = @(
-    (Join-Path ([Environment]::GetFolderPath("Programs")) "Flexano.lnk"),
-    (Join-Path ([Environment]::GetFolderPath("Desktop")) "Flexano.lnk")
-)
+# Ordner kann fehlen (z. B. Systemkonto oder ohne Benutzerprofil) – dann dieses Symbol einfach auslassen
+$Targets = @("Programs", "Desktop") | ForEach-Object { [Environment]::GetFolderPath($_) } | Where-Object { $_ -and (Test-Path $_) } |
+    ForEach-Object { Join-Path $_ "Flexano.lnk" }
 foreach ($t in $Targets) {
     $s = $Shell.CreateShortcut($t)
     $s.TargetPath = $VPyw

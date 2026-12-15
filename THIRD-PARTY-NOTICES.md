@@ -10,10 +10,16 @@ Flexano liefert einige fremde Bausteine mit. Ihre Lizenzen gelten für diese Tei
 | OkHttp / Okio (Android-App) | in `Flexano-Android-….apk` | Apache 2.0 – © Square, Inc. |
 | ZXing + zxing-android-embedded (QR-Scanner der Android-App) | in `Flexano-Android-….apk` | Apache 2.0 – © ZXing authors, JourneyApps |
 | AndroidX (core, activity, webkit) und Kotlin-Standardbibliothek | in `Flexano-Android-….apk` | Apache 2.0 – © The Android Open Source Project, JetBrains |
+| Inno Setup (Installationsprogramm des Windows-Setups) | in `Flexano-Setup-….exe` | Inno Setup License (frei, auch kommerziell) – © Jordan Russell, Martijn Laan |
 
 Wird nicht mitgeliefert, sondern bei Bedarf geladen:
 - WeSpeaker-Stimmmodell (Stimmerkennung) – CC BY 4.0, WeNet Open Source Community
-- Python-Pakete aus `requirements.txt` – jeweils eigene Lizenzen (MIT, BSD, Apache 2.0, LGPL); sie werden unverändert über pip installiert
+- Python-Pakete aus `requirements.txt` (Versionen in `constraints.txt`) – werden unverändert über pip aus PyPI installiert, jeweils
+  mit eigener Lizenz. Geprüft für 2.0.0: alle frei nutzbar, auch kommerziell – MIT, BSD, Apache 2.0, ISC, PSF, MPL 2.0 (certifi)
+  und LGPL 3.0 (pynput, nur als eigenständiges Paket geladen). `imageio-ffmpeg` bringt ein FFmpeg-Programm mit (LGPL/GPL,
+  wird als eigenes Programm aufgerufen, nicht eingebunden).
+- Python selbst (PSF-Lizenz) – das Windows-Setup lädt es bei Bedarf von python.org
+- Chromium für Playwright (BSD u. a.) – wird bei Bedarf von Playwright geladen
 - Optionale Stimmen und Modelle (z. B. Piper-Stimmen, Edge-Stimmen) – lädt jeder Nutzer selbst, mit den Bedingungen des jeweiligen Anbieters
 
 ## Marken
@@ -126,6 +132,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+### Apache License 2.0 (OkHttp, Okio, ZXing, AndroidX, Kotlin)
+
+Volltext: https://www.apache.org/licenses/LICENSE-2.0 – die Bausteine werden unverändert benutzt.
 
 ### WeSpeaker-Stimmmodell (wird bei Bedarf geladen)
 

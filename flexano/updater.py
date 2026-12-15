@@ -8,6 +8,8 @@ Deine Daten (~/.flexano: Einstellungen, Keys, Chats, Gedächtnis …) werden NIE
 Rückgängig: flexano update zurück  (oder im Dashboard)
 
 Kanäle:  stabil = nur fertige Versionen (GitHub-Releases/Tags vX.Y.Z) · neueste = jede Änderung auf dem Haupt-Zweig
+Sicherheit: Fertige Versionen aus dem offiziellen Repository werden nur eingespielt, wenn sie signiert sind und jede
+Datei zur signierten Liste passt (siehe signatur.py). Der Kanal „neueste“ ist nicht signiert (nur für Tester).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import time
 from pathlib import Path
 
 from . import __version__
-from .config import DATA, PKG, ROOT, settings
+from .config import DATA, PKG, ROOT, pip_args, settings
 from .i18n import t as _t
 
 STATE = DATA / "updates"
@@ -114,6 +116,43 @@ def check(force: bool = False) -> dict:
     return info
 
 
+def official() -> bool:
+    """Updates aus dem offiziellen Repository müssen signiert sein (eigene Forks dürfen unsigniert sein)."""
+    return repo().lower() == DEFAULT_REPO.lower()
+
+
+def _download(url: str) -> bytes:
+    import httpx
+    h = {"User-Agent": "Flexano-Updater", "Accept": "application/octet-stream"}
+    if settings.secret("github_token"):
+        h["Authorization"] = f"Bearer {settings.secret('github_token')}"
+    r = httpx.get(url, headers=h, timeout=60, follow_redirects=True)
+    r.raise_for_status()
+    return r.content
+
+
+def _signed_list(info: dict, tag: str, rel: dict | None = None) -> None:
+    """Signierte Dateiliste des Releases laden und prüfen → info["expect"]. Fehlt sie beim offiziellen
+    Repository, wird das Update gesperrt (info["error"])."""
+    from . import signatur
+    v = tag.lstrip("v")
+    try:
+        rel = rel or _http_json(f"{api()}/repos/{info['repo']}/releases/tags/{tag}")
+        assets = {a.get("name"): a for a in (rel or {}).get("assets") or []}
+    except Exception:
+        assets = {}
+    man, sig = assets.get(f"Flexano-{v}.manifest"), assets.get(f"Flexano-{v}.manifest.sig")
+    if not (man and sig):
+        if official():
+            info.update(available=False, error=_t("Version {v} ist nicht signiert – aus Sicherheitsgründen wird sie nicht eingespielt.", v=v))
+        return
+    data, s = _download(man.get("url") or man["browser_download_url"]), _download(sig.get("url") or sig["browser_download_url"])
+    if not signatur.verify(data, s):
+        info.update(available=False, error=_t("Die Signatur von Version {v} ist ungültig – Update gesperrt. Bitte melde das im Projekt.", v=v))
+        return
+    info.update(expect=signatur.parse(data.decode("utf-8")), signed=True)
+
+
 def _check_git(info: dict, channel: str):
     _git("fetch", "--tags", "--quiet", "origin")
     branch = _git("rev-parse", "--abbrev-ref", "HEAD").strip()
@@ -129,6 +168,8 @@ def _check_git(info: dict, channel: str):
             return
         info.update(latest=tags[0].lstrip("v"), target=tags[0], available=_ver(tags[0]) > _ver(info["current"]),
                     notes=_git("log", "--pretty=format:• %s", f"HEAD..{tags[0]}", check=False)[:3000])
+        if info["available"]:
+            _signed_list(info, tags[0])
 
 
 def git_switch(target: str, prev_head: str) -> str:
@@ -158,6 +199,7 @@ def _check_download(info: dict, channel: str):
         info.update(latest=f"main@{sha[:7]}", available=sha != last, url=f"{api()}/repos/{r}/tarball/{sha}", sha=sha,
                     notes=(c.get("commit") or {}).get("message", "")[:1500])
         return
+    rel = None
     try:
         rel = _http_json(f"{api()}/repos/{r}/releases/latest")
         tag, notes, url = rel["tag_name"], rel.get("body") or "", rel.get("tarball_url") or f"{api()}/repos/{r}/tarball/{rel['tag_name']}"
@@ -170,6 +212,8 @@ def _check_download(info: dict, channel: str):
         tags.sort(key=lambda t: _ver(t["name"]), reverse=True)
         tag, notes, url = tags[0]["name"], "", tags[0].get("tarball_url") or f"{api()}/repos/{r}/tarball/{tags[0]['name']}"
     info.update(latest=tag.lstrip("v"), available=_ver(tag) > _ver(info["current"]), notes=notes[:3000], url=url, target=tag)
+    if info["available"]:
+        _signed_list(info, tag, rel if isinstance(rel, dict) else None)
 
 
 # ------------------------------------------------------------------ Installieren
@@ -194,25 +238,29 @@ def apply(log=print, info: dict | None = None) -> dict:
                 rec["stashed"] = True
                 log(_t("    Eigene Änderungen im Programm-Ordner beiseitegelegt (git stash) – nichts geht verloren."))
             rec["prev_head"] = _git("rev-parse", "HEAD").strip()
+            if info.get("expect") is not None:
+                _verify_git(info["target"], info["expect"])
             kept = git_switch(info["target"], rec["prev_head"])
             if kept:
                 rec["kept_branch"] = kept
                 log(_t("    Alter Stand passte nicht zu GitHub – als Zweig „{b}“ aufgehoben, dann gewechselt.", b=kept))
+        except UpdateRefused:
+            raise
         except Exception as e:  # Git klappt gar nicht → neue Version einfach als Paket laden (wie ohne Git)
             log("    ⚠️ " + _t("Git ging nicht ({why}) – lade die neue Version direkt herunter.", why=str(e)[:160]))
             rec["mode"] = "download"
             tgt = str(info.get("target") or "").replace("origin/", "")
             url = info.get("url") or f"{api()}/repos/{repo()}/tarball/{tgt or 'main'}"
-            rec["old_copy"] = str(_replace_from_tarball(url, log))
+            rec["old_copy"] = str(_replace_from_tarball(url, log, **_exp(info)))
     else:
         log(_t("2/4 Lade die neue Version herunter …"))
-        rec["old_copy"] = str(_replace_from_tarball(info["url"], log))
+        rec["old_copy"] = str(_replace_from_tarball(info["url"], log, **_exp(info)))
         rec["sha"] = info.get("sha", "")
     rec["to"] = current_version()
     prior = LAST.read_text() if LAST.exists() else None  # vorheriges Update merken (falls dieses scheitert)
     LAST.write_text(json.dumps(rec, indent=1))  # ab hier kann „zurück“ immer helfen
     log(_t("3/4 Aktualisiere Pakete …"))
-    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pip_args()], capture_output=True, text=True)
     if r.returncode:
         log("    ⚠️ " + _t("Pakete: {info}", info=(r.stderr or r.stdout)[-300:]))
     log(_t("4/4 Probelauf der neuen Version …"))
@@ -254,7 +302,31 @@ def _backup() -> Path:
     return max(base.glob("Flexano-Backup-*"), key=lambda p: p.stat().st_mtime)
 
 
-def _replace_from_tarball(url: str, log) -> Path:
+class UpdateRefused(RuntimeError):
+    """Signatur/Dateien passen nicht – es wird nichts verändert."""
+
+
+def _exp(info: dict) -> dict:
+    return {"expect": info["expect"]} if info.get("expect") is not None else {}
+
+
+def _check_files(expected: dict, actual: dict) -> None:
+    from . import signatur
+    bad = signatur.differences(expected, actual)
+    if bad:
+        raise UpdateRefused(_t("Die heruntergeladene Version passt nicht zur Signatur ({was}) – abgebrochen, nichts verändert.",
+                               was=", ".join(bad[:3])))
+
+
+def _verify_git(target: str, expected: dict) -> None:
+    from . import signatur
+    r = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", target], capture_output=True, timeout=180)
+    if r.returncode:
+        raise RuntimeError((r.stderr or b"").decode("utf-8", "replace")[:300])
+    _check_files(expected, signatur.from_tar(r.stdout))
+
+
+def _replace_from_tarball(url: str, log, expect: dict | None = None) -> Path:
     import httpx
     h = {"User-Agent": "Flexano-Updater"}
     if settings.secret("github_token"):
@@ -271,6 +343,10 @@ def _replace_from_tarball(url: str, log) -> Path:
         new = roots[0] if len(roots) == 1 else tmp
         if not (new / "flexano" / "__init__.py").exists():
             raise RuntimeError(_t("Der Download sieht nicht wie Flexano aus – abgebrochen, nichts verändert."))
+        if expect is not None:
+            from . import signatur
+            _check_files(expect, signatur.from_dir(new))
+            log("    " + _t("Signatur geprüft: alle Dateien echt."))
         # alte Version aufheben (für „zurück“), die letzten 2 behalten
         old = STATE / f"programm-{current_version()}-{time.strftime('%Y%m%d-%H%M%S')}"
         shutil.copytree(ROOT, old, ignore=shutil.ignore_patterns(*KEEP, "__pycache__"))
@@ -339,7 +415,7 @@ def rollback(log=print) -> dict:
     if rec["mode"] == "git" and _git("status", "--porcelain", "--untracked-files=no").strip():
         raise RuntimeError(_t("Im Programm-Ordner gibt es Änderungen von Hand – zuerst prüfen (git status)."))
     _restore(rec)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], capture_output=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pip_args()], capture_output=True)
     LAST.unlink(missing_ok=True)
     CACHE.clear()
     log(_t("Zurück auf Version {version}.", version=current_version()))

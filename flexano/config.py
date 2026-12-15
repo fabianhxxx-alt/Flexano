@@ -27,6 +27,14 @@ SETTINGS_FILE = DATA / "settings.json"
 SECRETS_FILE = DATA / "secrets.json"
 
 
+def pip_args() -> list[str]:
+    """Pakete installieren: requirements.txt, dazu feste, geprüfte Versionen aus constraints.txt (falls vorhanden)."""
+    args = ["-r", str(ROOT / "requirements.txt")]
+    if (ROOT / "constraints.txt").exists():
+        args += ["-c", str(ROOT / "constraints.txt")]
+    return args
+
+
 def _move_old_data():
     """Früher lagen die Daten im Programm-Ordner (data/, skills/). Einmalig nach ~/.flexano umziehen."""
     import shutil
@@ -223,7 +231,7 @@ DEFAULTS: dict = {
     "budget": {"enabled": True, "daily_usd": 1.0, "monthly_usd": 15.0, "prices": DEFAULT_PRICES},
     "nightshift": {"enabled": True, "mode": "nachts", "time": "03:30", "idle_minutes": 30, "pause_minutes": 120, "learn_from_day": True, "dream": True, "last_dream": 0,
                    "consolidate_memory": True, "improve_skills": True, "scout_models": True, "last_run": "", "last_ts": 0, "last_checkpoints": []},
-    "security": {"injection_guard": True, "plugins_need_approval": True, "taint_guard": True},
+    "security": {"injection_guard": True, "plugins_need_approval": True, "taint_guard": True, "keyring": False},
     "channels": {
         "notify": ["telegram", "ntfy"],
         "pending": [],
@@ -420,6 +428,7 @@ SCHEMA.update({
     "nightshift.scout_models": ("Neue Modelle suchen", "", "bool", None),
     "security.injection_guard": ("Schutz vor fremden Anweisungen", "Text aus dem Internet/E-Mails wird als reine Daten markiert.", "bool", None),
     "security.taint_guard": ("Nach fremden Inhalten nachfragen", "Hat Flexano gerade Webseiten o. Ä. gelesen, fragt es vor Programmen/Python-Code immer nach – auch im Modus „Voll“.", "bool", None),
+    "security.keyring": ("Tresor-Schlüssel im Schlüsselbund", "Legt den Schlüssel des Tresors in den Schlüsselbund des Betriebssystems statt in eine Datei (Windows-Anmeldeinformationen, macOS-Schlüsselbund, Linux Secret Service). Umzug passiert automatisch.", "bool", None),
     "security.plugins_need_approval": ("Eigene Werkzeuge nur mit Erlaubnis", "Neue, von Flexano geschriebene Werkzeuge musst du freigeben.", "bool", None),
 })
 

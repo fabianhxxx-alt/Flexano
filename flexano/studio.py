@@ -727,6 +727,12 @@ def _forced(name: str, a: dict) -> dict:
 
 def _with_model():
     from .tools import TOOLS
+    import importlib
+    for m in ("tools_extra", "projekte", "modell3d", "featurebau"):  # Werkzeuge zuerst anmelden – egal, wer studio zuerst lädt
+        try:
+            importlib.import_module("." + m, __package__)
+        except Exception:
+            swallowed()
     for n in CREATIVE:
         t = TOOLS.get(n)
         if not t or getattr(t.fn, "_creator", False):

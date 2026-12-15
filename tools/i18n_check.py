@@ -71,7 +71,7 @@ def _js_str(lit: str) -> str:
 
 def js_keys() -> set[str]:
     out: set[str] = set()
-    for f in [PKG / "web" / "app.js", PKG / "web" / "index.html", PKG / "web" / "viewer3d.html"]:
+    for f in [PKG / "web" / "app.js", *sorted((PKG / "web" / "js").glob("*.js")), PKG / "web" / "index.html", PKG / "web" / "viewer3d.html"]:
         if f.exists():
             for m in JS_CALL.finditer(f.read_text("utf-8")):
                 try:

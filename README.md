@@ -200,15 +200,29 @@ Sicherheitslücke gefunden? Bitte privat melden – wie, steht in [SECURITY.md](
 ## Mitmachen
 
 Ideen, Fehler und Verbesserungen sind willkommen – als [Issue](https://github.com/fabianhxxx-alt/Flexano/issues)
-oder Pull-Request. Tests laufen so:
+oder Pull-Request. Wie das geht und welche Regeln gelten: [CONTRIBUTING.md](CONTRIBUTING.md). Kurz:
 
 ```bash
-python -m pip install pytest
-python -m pytest tests -q        # Sicherheits-Tests (nutzen einen leeren Test-Datenordner)
+python -m pip install pytest ruff
+ruff check flexano tests tools   # Code-Prüfung
+python -m pytest tests -q        # Tests (nutzen einen leeren Test-Datenordner)
 python tools/ci_smoke.py         # startet Flexano einmal komplett und prüft Dashboard, API und Befehle
 python tools/i18n_check.py       # fehlen englische Übersetzungen?
 ```
 
-## Lizenz
+## Kosten
 
-[MIT](LICENSE) – frei nutzbar und veränderbar, auch für eigene Projekte. Fremde Bestandteile: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+Flexano selbst ist kostenlos, auch alle mitgelieferten Bestandteile. Kosten entstehen nur, wenn **du** einen
+kostenpflichtigen KI-Anbieter einträgst (z. B. OpenAI, Anthropic). Kostenlos geht es mit lokalen Modellen (Ollama)
+oder den Gratis-Kontingenten mancher Anbieter. Ein Budget-Limit lässt sich einstellen.
+
+## Lizenz und Haftung
+
+[MIT](LICENSE) – frei nutzbar und veränderbar, auch für eigene und kommerzielle Projekte. Fremde Bestandteile und
+ihre Lizenzen: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+
+Flexano wird **ohne Gewähr** bereitgestellt (siehe LICENSE). Es ist eine Beta und kann auf deinem PC Programme
+starten, Dateien ändern und in deinem Namen handeln, soweit du es erlaubst. Du entscheidest über die Rechte und bist
+für das verantwortlich, was du Flexano tun lässt. Prüfe wichtige Ergebnisse, gerade bei Geld, Gesundheit und Recht.
+Für die Nutzung externer KI-Anbieter gelten deren eigene Bedingungen und Preise. Flexano steht in keiner Verbindung
+zu diesen Anbietern.

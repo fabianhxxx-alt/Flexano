@@ -10,7 +10,8 @@ from flexano import fehler  # noqa: E402
 
 
 def test_abgefangene_fehler_werden_gemerkt():
-    vorher = len(fehler.recent())
+    fehler._SEEN.clear()  # andere Tests haben vielleicht schon Fehler gemerkt
+    vorher = 0
     for _ in range(3):
         try:
             raise ValueError("kaputt")

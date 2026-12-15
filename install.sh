@@ -27,7 +27,8 @@ say "${G}✔${X} Python $("$PY" -c 'import platform; print(platform.python_versi
 [ -x .venv/bin/python ] || "$PY" -m venv .venv
 .venv/bin/python -m pip install -q --upgrade pip >/dev/null 2>&1 || true
 say "Lade Pakete (beim ersten Mal 1–3 Minuten) …"
-.venv/bin/python -m pip install -q -r requirements.txt
+CONS=""; [ -f constraints.txt ] && CONS="-c constraints.txt"  # feste, geprüfte Paketversionen
+.venv/bin/python -m pip install -q -r requirements.txt $CONS
 # Flexano selbst in der Umgebung bekannt machen (wie „pip install -e .“, nur ohne Internet)
 SITE=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
 echo "$DIR" > "$SITE/flexano-programm.pth"

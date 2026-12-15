@@ -3,7 +3,8 @@
 Die KI schreibt nur Platzhalter wie {{tresor:Shop Passwort}}. Erst direkt vor dem Ausführen
 eines Werkzeugs wird der echte Wert eingesetzt – und aus jedem Ergebnis wieder herausgefiltert.
 Gespeichert wird verschlüsselt (Fernet/AES) in ~/.flexano/vault.json, der Schlüssel liegt getrennt in
-~/.flexano/vault.key (beide nur für dich lesbar).
+~/.flexano/vault.key (beide nur für dich lesbar) – oder, wenn eingeschaltet (security.keyring), im Schlüsselbund
+des Betriebssystems. Umziehen in beide Richtungen passiert von selbst und erst, wenn der Schlüssel am Ziel sicher steht.
 Jeder Eintrag kann an Webseiten gebunden werden („domains“) – dann wird er nirgendwo sonst eingesetzt.
 """
 from __future__ import annotations
@@ -16,18 +17,65 @@ import uuid
 
 from cryptography.fernet import Fernet
 
-from .config import DATA
+from . import schluesselbund
+from .config import DATA, settings
 
 FILE = DATA / "vault.json"
 KEYFILE = DATA / "vault.key"
 PH = re.compile(r"\{\{\s*tresor\s*:\s*([^}]+?)\s*\}\}", re.I)
 
 
+KR_NAME = "tresor-schluessel"
+
+
+def _write_keyfile(key: bytes):
+    tmp = KEYFILE.with_suffix(".tmp")
+    tmp.write_bytes(key)
+    os.chmod(tmp, 0o600)
+    tmp.replace(KEYFILE)
+
+
+def _key() -> bytes:
+    """Den Tresor-Schlüssel holen. Zieht ihn je nach Einstellung in den Schlüsselbund oder zurück in die Datei –
+    die alte Stelle wird erst geleert, wenn der Schlüssel am neuen Ort nachweislich gelesen werden kann."""
+    want_kr = bool(settings.get("security.keyring")) and schluesselbund.available()
+    file_key = KEYFILE.read_bytes().strip() if KEYFILE.exists() else b""
+    kr_key = (schluesselbund.get(KR_NAME) or "").encode() if schluesselbund.available() else b""
+    if want_kr:
+        if kr_key and (not file_key or file_key == kr_key):
+            if file_key:
+                KEYFILE.unlink()  # Umzug war erfolgreich
+            return kr_key
+        if file_key:
+            if schluesselbund.put(KR_NAME, file_key.decode()):
+                KEYFILE.unlink()
+            return file_key
+    else:
+        if file_key:
+            return file_key
+        if kr_key:  # Schlüsselbund wurde ausgeschaltet → Schlüssel zurück in die Datei
+            _write_keyfile(kr_key)
+            if KEYFILE.read_bytes().strip() == kr_key:
+                schluesselbund.remove(KR_NAME)
+            return kr_key
+    if FILE.exists() and _load():  # Einträge da, aber kein Schlüssel → NIE einen neuen erzeugen (sonst wäre alles verloren)
+        raise RuntimeError("Der Tresor-Schlüssel ist nicht erreichbar (Datei vault.key fehlt oder der Schlüsselbund ist gesperrt). "
+                           "Es wurde nichts verändert.")
+    key = Fernet.generate_key()
+    if not (want_kr and schluesselbund.put(KR_NAME, key.decode())):
+        _write_keyfile(key)
+    return key
+
+
 def _fernet() -> Fernet:
-    if not KEYFILE.exists():
-        KEYFILE.write_bytes(Fernet.generate_key())
-        os.chmod(KEYFILE, 0o600)
-    return Fernet(KEYFILE.read_bytes().strip())
+    return Fernet(_key())
+
+
+def where() -> str:
+    """Wo liegt der Schlüssel gerade? „schluesselbund“, „datei“ oder „neu“ (noch keiner)."""
+    if KEYFILE.exists():
+        return "datei"
+    return "schluesselbund" if schluesselbund.get(KR_NAME) else "neu"
 
 
 def _load() -> list:

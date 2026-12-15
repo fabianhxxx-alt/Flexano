@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import config, i18n
 from .i18n import t as _t
-from .config import DATA, DEFAULTS, ROOT, SKILLS_DIR, settings
+from .config import pip_args, DATA, DEFAULTS, ROOT, SKILLS_DIR, settings
 
 LAST: dict = {"ts": 0, "findings": [], "running": False}
 
@@ -40,7 +40,7 @@ def check_basics(fix: bool) -> list:
         except Exception:
             missing.append(mod)
     if missing and fix:
-        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], capture_output=True, text=True, timeout=600)
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pip_args()], capture_output=True, text=True, timeout=600)
         out.append(F(_t("Grundlagen"), _t("Programm-Bausteine"), "ok" if r.returncode == 0 else "fail",
                      _t("fehlten: {liste} – {ergebnis}", liste=", ".join(missing), ergebnis=_t("nachinstalliert") if r.returncode == 0 else r.stderr[-300:]), fixed=r.returncode == 0))
     else:

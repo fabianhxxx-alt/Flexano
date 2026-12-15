@@ -3214,5 +3214,20 @@
  "🩺 Prüfen & reparieren": "🩺 Check & repair",
  "🪄 Als Auftrag aufbereiten": "🪄 Turn into a task",
  "🪄 Auftrag aufbereiten & planen": "🪄 Prepare & schedule a task",
- "🪄 Tag planen": "🪄 Plan day"
+ "🪄 Tag planen": "🪄 Plan day",
+ "Voller Zugriff: Flexano macht dann alles ohne Nachfrage – auch Löschen und Programme ausführen. Nach 24 Stunden stellt es sich von selbst wieder auf „Klug“. Wirklich?": "Full access: Flexano will then do everything without asking – including deleting and running programs. After 24 hours it switches back to “Smart” by itself. Continue?",
+ "Volle Kontrolle beendet": "Full control ended",
+ "Nach {h} Stunden steht Flexano wieder auf „Klug“: Harmloses macht es selbst, Riskantes fragt es. Wieder einschalten: Einstellungen → Zugriff.": "After {h} hours Flexano is back on “Smart”: it does harmless things itself and asks before anything risky. Switch it on again: Settings → Access.",
+ "„Voll“ automatisch beenden nach (Stunden)": "End “Full” automatically after (hours)",
+ "Danach stellt Flexano selbst auf „Klug“ zurück und sagt Bescheid. 0 = nie (nicht empfohlen).": "Then Flexano switches back to “Smart” by itself and lets you know. 0 = never (not recommended).",
+ "Das Video-Werkzeug ließ sich nicht laden (Zeitüberschreitung). Bitte später nochmal versuchen.": "The video tool could not be downloaded (timeout). Please try again later.",
+ "Das Video-Werkzeug ließ sich nicht laden: {why}": "The video tool could not be downloaded: {why}",
+ "Abgefangene Fehler (24 h)": "Caught errors (24 h)",
+ "{n} kleinere Fehler abgefangen – häufigste Stellen: {wo}": "{n} minor errors caught – most frequent places: {wo}",
+ "Version {v} ist nicht signiert – aus Sicherheitsgründen wird sie nicht eingespielt.": "Version {v} is not signed – for security reasons it will not be installed.",
+ "Die Signatur von Version {v} ist ungültig – Update gesperrt. Bitte melde das im Projekt.": "The signature of version {v} is invalid – update blocked. Please report this to the project.",
+ "Die heruntergeladene Version passt nicht zur Signatur ({was}) – abgebrochen, nichts verändert.": "The downloaded version does not match its signature ({was}) – cancelled, nothing changed.",
+ "Signatur geprüft: alle Dateien echt.": "Signature checked: all files are genuine.",
+ "Tresor-Schlüssel im Schlüsselbund": "Vault key in the system keychain",
+ "Legt den Schlüssel des Tresors in den Schlüsselbund des Betriebssystems statt in eine Datei (Windows-Anmeldeinformationen, macOS-Schlüsselbund, Linux Secret Service). Umzug passiert automatisch.": "Stores the vault key in the operating system's keychain instead of a file (Windows Credential Manager, macOS Keychain, Linux Secret Service). Moving it happens automatically."
 }
