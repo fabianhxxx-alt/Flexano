@@ -7,7 +7,7 @@ Arbeitet mit fast jedem KI-Anbieter, lernt dazu und richtet sich selbst ein.</p>
 > **Beta:** Flexano funktioniert und wird täglich benutzt, ist aber noch in Entwicklung. Neue Versionen kommen
 > regelmäßig – Flexano meldet sie selbst und aktualisiert sich mit einem Klick, deine Daten bleiben dabei erhalten.
 > Für Windows, Mac und Linux gibt es automatische Tests – für Start, Updates und Sicherheit. Fehler oder Wünsche? Gern als
-> [Issue](https://github.com/fabianhxxx-alt/Flexano/issues) melden.
+> [Issue](https://github.com/flexano/Flexano/issues) melden.
 
 <details>
 <summary><b>English</b></summary>
@@ -83,7 +83,7 @@ After reading web content, Flexano always asks before running programs. Details:
 
 > **Neu hier?** Die [Schritt-für-Schritt-Anleitung](docs/einrichten.md) erklärt alles vom Herunterladen bis zum ersten Gespräch, auch den KI-Key und Telegram (ca. 10 Minuten).
 
-**Windows – am einfachsten:** [**Flexano-Setup.exe**](https://github.com/fabianhxxx-alt/Flexano/releases/latest) herunterladen
+**Windows – am einfachsten:** [**Flexano-Setup.exe**](https://github.com/flexano/Flexano/releases/latest) herunterladen
 (unter „Assets“) und doppelklicken. Keine Admin-Rechte nötig – fehlt Python, installiert das Setup es selbst (von python.org).
 Windows warnt evtl. „Der Computer wurde durch Windows geschützt“, weil das Setup noch nicht digital signiert ist:
 **Weitere Informationen → Trotzdem ausführen**. Deinstallieren: Einstellungen → Apps → Flexano (deine Daten bleiben).
@@ -94,7 +94,7 @@ Mac: `brew install python@3.12` · Linux: meist schon da).
 **Windows** – PowerShell öffnen (Start → „PowerShell“) und eingeben:
 
 ```powershell
-git clone https://github.com/fabianhxxx-alt/Flexano.git Flexano
+git clone https://github.com/flexano/Flexano.git Flexano
 cd Flexano
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
@@ -102,7 +102,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 **Mac** – Terminal öffnen (`⌘` + Leertaste → „Terminal“) · **Linux** – Terminal öffnen (`Strg` + `Alt` + `T`):
 
 ```bash
-git clone https://github.com/fabianhxxx-alt/Flexano.git Flexano
+git clone https://github.com/flexano/Flexano.git Flexano
 cd Flexano
 ./install.sh
 ```
@@ -199,7 +199,7 @@ Sicherheitslücke gefunden? Bitte privat melden – wie, steht in [SECURITY.md](
 
 ## Mitmachen
 
-Ideen, Fehler und Verbesserungen sind willkommen – als [Issue](https://github.com/fabianhxxx-alt/Flexano/issues)
+Ideen, Fehler und Verbesserungen sind willkommen – als [Issue](https://github.com/flexano/Flexano/issues)
 oder Pull-Request. Wie das geht und welche Regeln gelten: [CONTRIBUTING.md](CONTRIBUTING.md). Kurz:
 
 ```bash

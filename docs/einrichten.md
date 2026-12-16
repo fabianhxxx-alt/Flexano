@@ -25,7 +25,7 @@ Du brauchst etwa **10 Minuten**. Alles, was du tippen musst, steht in grauen Kä
 
 **Weg A, mit Git (empfohlen, dann gehen Updates am besten):**
 ```bash
-git clone https://github.com/fabianhxxx-alt/Flexano.git Flexano
+git clone https://github.com/flexano/Flexano.git Flexano
 cd Flexano
 ```
 

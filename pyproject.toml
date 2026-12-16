@@ -11,8 +11,8 @@ license = {text = "MIT"}
 authors = [{name = "The Flexano Authors"}]
 
 [project.urls]
-Homepage = "https://github.com/fabianhxxx-alt/Flexano"
-Issues = "https://github.com/fabianhxxx-alt/Flexano/issues"
+Homepage = "https://github.com/flexano/Flexano"
+Issues = "https://github.com/flexano/Flexano/issues"
 dynamic = ["version", "dependencies"]
 
 [project.scripts]

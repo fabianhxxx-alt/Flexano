@@ -5,7 +5,7 @@ Schön, dass du helfen willst! Fehler melden, Ideen, Übersetzungen und Code sin
 
 ## Fehler melden und Ideen
 
-- **Fehler:** [Issue öffnen](https://github.com/fabianhxxx-alt/Flexano/issues). Schreib dazu, was du gemacht hast,
+- **Fehler:** [Issue öffnen](https://github.com/flexano/Flexano/issues). Schreib dazu, was du gemacht hast,
   was passiert ist und was du erwartet hast. Sehr hilfreich ist die Ausgabe von `flexano doktor`.
   **Entferne vorher API-Keys, Passwörter und private Daten.**
 - **Sicherheitslücken** bitte **nicht** öffentlich melden, sondern wie in [SECURITY.md](SECURITY.md) beschrieben.
@@ -13,7 +13,7 @@ Schön, dass du helfen willst! Fehler melden, Ideen, Übersetzungen und Code sin
 ## Entwickeln
 
 ```bash
-git clone https://github.com/fabianhxxx-alt/Flexano.git
+git clone https://github.com/flexano/Flexano.git
 cd Flexano
 ./install.sh                     # Windows: powershell -ExecutionPolicy Bypass -File install.ps1
 ```

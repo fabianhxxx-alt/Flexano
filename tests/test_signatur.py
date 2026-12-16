@@ -131,3 +131,19 @@ def test_git_archiv_ohne_zeilenende_umwandlung(tmp_path, monkeypatch):
     expect = signatur.from_tar(g("-c", "core.autocrlf=false", "archive", "--format=tar", "v1.0.0"))
     monkeypatch.setattr(updater, "ROOT", tmp_path)
     updater._verify_git("v1.0.0", expect)  # darf nicht abgelehnt werden
+
+
+def test_fruehere_adresse_gilt_als_offiziell(monkeypatch):
+    # Installationen bis 2.0.0 kennen noch die alte Adresse – sie müssen weiter signierte Updates verlangen
+    monkeypatch.setattr(updater.settings, "get", lambda k, d=None: "https://github.com/fabianhxxx-alt/Flexano.git" if k == "update.repo" else d)
+    assert updater.repo() == updater.DEFAULT_REPO
+    assert updater.official()
+
+
+def test_alte_git_adresse_gilt_als_offiziell(monkeypatch):
+    monkeypatch.setattr(updater.settings, "get", lambda k, d=None: "" if k == "update.repo" else d)
+    monkeypatch.setattr(updater, "is_git", lambda: True)
+    monkeypatch.setattr(updater, "_git", lambda *a, **k: "https://github.com/fabianhxxx-alt/Flexano.git\n")
+    assert updater.repo() == updater.DEFAULT_REPO and updater.official()
+    monkeypatch.setattr(updater, "_git", lambda *a, **k: "https://github.com/jemand/Flexano.git\n")
+    assert updater.repo() == "jemand/Flexano" and not updater.official()

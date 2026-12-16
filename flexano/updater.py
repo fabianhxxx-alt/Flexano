@@ -33,7 +33,8 @@ STATE = DATA / "updates"
 LAST = STATE / "letztes-update.json"
 KEEP = {".venv", "venv", ".git", "data", "skills"}  # im Programm-Ordner nie anfassen
 CACHE: dict = {}
-DEFAULT_REPO = "fabianhxxx-alt/Flexano"  # offizielle Quelle für Updates
+DEFAULT_REPO = "flexano/Flexano"  # offizielle Quelle für Updates
+OLD_REPOS = ("fabianhxxx-alt/flexano",)  # frühere Adresse (Installationen bis 2.0.0) – gilt als offiziell
 
 
 # ------------------------------------------------------------------ Hilfen
@@ -41,11 +42,16 @@ def repo() -> str:
     """GitHub-Repository „besitzer/name“ – aus den Einstellungen, sonst aus der Git-Adresse."""
     r = (settings.get("update.repo") or "").strip().strip("/")
     if r:
-        return r.replace("https://github.com/", "").removesuffix(".git")
+        return _current(r.replace("https://github.com/", "").removesuffix(".git"))
     # ohne Git (Installation als ZIP) gibt es keine Git-Adresse – dann das Standard-Repository
     url = _git("remote", "get-url", "origin", check=False).strip() if is_git() else ""
     m = re.search(r"github\.com[:/]([^/]+/[^/.]+)", url)
-    return m.group(1) if m else DEFAULT_REPO
+    return _current(m.group(1)) if m else DEFAULT_REPO
+
+
+def _current(r: str) -> str:
+    """Die frühere Adresse des Projekts zeigt auf die heutige – so bleiben ältere Installationen beim offiziellen, signierten Weg."""
+    return DEFAULT_REPO if r.lower() in OLD_REPOS else r
 
 
 def api() -> str:
